@@ -1,0 +1,6 @@
+{
+  "name": "Kgshankar Attendance Card",
+  "description": "A simple and fast Progressive Web App to manage daily worker attendance, salaries, and monthly reports (Self-Attendance Pro).",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

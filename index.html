@@ -1,0 +1,3808 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>Kgshankar Attendance Card</title>
+<meta name="description" content="A simple and fast Progressive Web App to manage daily worker attendance, salaries, and monthly reports (Self-Attendance Pro).">
+<meta property="og:title" content="Kgshankar Attendance Card">
+<meta property="og:description" content="A simple and fast Progressive Web App to manage daily worker attendance, salaries, and monthly reports (Self-Attendance Pro).">
+<meta property="og:type" content="website">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="manifest" href="./manifest.json">
+<meta name="application-name" content="Kgshankar Attendance Card">
+<meta name="apple-mobile-web-app-title" content="Kgk Attendance Card">
+<meta name="theme-color" content="#0f172a">
+<link rel="icon" type="image/svg+xml" href="./icon.svg">
+<link rel="apple-touch-icon" href="./icon.svg">
+<script src="./firebase-config.js"></script>
+<style>
+  * { box-sizing: border-box; font-family: 'Segoe UI', Arial, sans-serif; }
+  html, body {
+    height: 100%;
+    margin: 0;
+    padding: 0;
+    background: #fff;
+    color: #222;
+    overflow: hidden;
+  }
+
+  /* Full-Screen Attendance Card Container */
+  .card {
+    width: 100%;
+    max-width: 820px;
+    height: 100dvh;
+    margin: auto;
+    background: #fff;
+    border: 1.5px solid #2c3e50;
+    padding: max(6px, env(safe-area-inset-top)) 6px max(8px, env(safe-area-inset-bottom));
+    display: flex;
+    flex-direction: column;
+    position: relative;
+    overflow: hidden;
+  }
+
+  /* Dynamic Watermark */
+  .watermark {
+    position: absolute;
+    top: 52%;
+    left: 50%;
+    transform: translate(-50%, -50%) rotate(-18deg);
+    width: 220px;
+    height: 220px;
+    border-radius: 50%;
+    border: 9px solid rgba(176, 48, 96, 0.07);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 72px;
+    font-weight: 900;
+    color: rgba(176, 48, 96, 0.07);
+    letter-spacing: 2px;
+    pointer-events: none;
+    user-select: none;
+    z-index: 0;
+    text-align: center;
+    line-height: 1;
+  }
+
+  .card > *:not(.watermark):not(.drawer-backdrop):not(.side-drawer) {
+    position: relative;
+    z-index: 1;
+  }
+
+  /* Compact Top Header with 3-Dots Menu */
+  .header-box {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    border-bottom: 1.5px solid #b03060;
+    padding-bottom: 3px;
+    margin-bottom: 4px;
+    flex-shrink: 0;
+    gap: 6px;
+  }
+  .header-title-wrap {
+    flex: 1;
+    text-align: center;
+    min-width: 0;
+    background: #333333;
+    border-radius: 6px;
+    padding: 3px 8px;
+  }
+  .editable-field {
+    outline: none;
+    border: 1px dashed transparent;
+    border-radius: 3px;
+    padding: 0 3px;
+    transition: 0.2s;
+    display: inline-block;
+    max-width: 100%;
+  }
+  .editable-field:hover, .editable-field:focus {
+    border-color: #b03060;
+    background: #fff8fa;
+  }
+  .editable-field:empty:before {
+    content: attr(data-placeholder);
+    color: #999;
+    font-weight: normal;
+    font-style: italic;
+  }
+
+  h1.company-name {
+    color: #f5a6bd;
+    margin: 0;
+    font-size: 16px;
+    letter-spacing: 0.3px;
+    text-transform: uppercase;
+    line-height: 1.15;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .company-name-row {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+    max-width: 100%;
+  }
+  .company-badge {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    min-width: 30px;
+    height: 18px;
+    padding: 0 6px;
+    border: 1px solid #8b5cf6;
+    border-radius: 999px;
+    background: #ede9fe;
+    color: #6d28d9;
+    font-size: 8.5px;
+    font-weight: 800;
+    letter-spacing: 0.6px;
+  }
+  .addr {
+    font-size: 10px;
+    color: #e5e5e5;
+    margin-top: 1px;
+    line-height: 1.1;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .header-title-wrap .editable-field:hover,
+  .header-title-wrap .editable-field:focus {
+    background: #444444;
+    border-color: #aaaaaa;
+  }
+  .header-title-wrap .editable-field:empty:before {
+    color: #bbbbbb;
+  }
+
+  .menu-dots-btn {
+    background: #f1f3f5;
+    color: #2c3e50;
+    border: 1px solid #ced4da;
+    border-radius: 6px;
+    width: 32px;
+    height: 30px;
+    font-size: 18px;
+    font-weight: bold;
+    line-height: 1;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+  .menu-dots-btn:active {
+    background: #dee2e6;
+  }
+
+  .menu-dots-btn, .nav-arrow-btn, .drawer-close, .d-btn, .cloud-conflict-apply {
+    box-shadow: 0 3px 0 rgba(15, 23, 42, 0.24), 0 5px 10px rgba(15, 23, 42, 0.16);
+    transition: transform 0.12s ease, box-shadow 0.12s ease, filter 0.12s ease;
+  }
+  button:hover:not(:disabled), .d-btn:hover, .cloud-conflict-apply:hover {
+    filter: brightness(1.06);
+    transform: translateY(-1px);
+    box-shadow: 0 4px 0 rgba(15, 23, 42, 0.24), 0 7px 12px rgba(15, 23, 42, 0.18);
+  }
+  button:active:not(:disabled), .d-btn:active, .cloud-conflict-apply:active {
+    transform: translateY(2px);
+    box-shadow: 0 1px 0 rgba(15, 23, 42, 0.24), 0 2px 4px rgba(15, 23, 42, 0.14);
+    filter: brightness(0.94);
+  }
+  button:focus-visible, .d-btn:focus-visible, .backup-tools summary:focus-visible,
+  .cloud-conflict-apply:focus-visible {
+    outline: 2px solid #217346;
+    outline-offset: 2px;
+  }
+
+  /* Main Screen Worker Switch Arrows Bar */
+  .main-arrow-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+    margin-bottom: 4px;
+    flex-shrink: 0;
+  }
+  .nav-arrow-btn {
+    background: #2c3e50;
+    color: #fff;
+    border: none;
+    border-radius: 5px;
+    padding: 3px 10px;
+    font-size: 12px;
+    font-weight: bold;
+    cursor: pointer;
+    line-height: 1.1;
+  }
+  .nav-arrow-btn:active {
+    background: #1a252f;
+  }
+  .main-worker-pill {
+    flex: 1;
+    text-align: center;
+    font-size: 10.5px;
+    font-weight: 700;
+    color: #2c3e50;
+    background: #f8f9fa;
+    border: 1px solid #ced4da;
+    border-radius: 5px;
+    padding: 2px 6px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  /* Individual View Flex Layout so 1-31 fits without scrolling */
+  #individualView {
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+    min-height: 0;
+  }
+
+  /* Compact Worker Info Grid */
+  .info-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    border: 1px solid #444;
+    background: rgba(252, 248, 250, 0.92);
+    margin-bottom: 4px;
+    font-size: 10px;
+    flex-shrink: 0;
+  }
+  .info-item {
+    padding: 2px 5px;
+    border-bottom: 1px solid #ccc;
+    border-right: 1px solid #ccc;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 4px;
+    overflow: hidden;
+  }
+  .info-item:nth-child(2n) { border-right: none; }
+  .info-item:nth-last-child(-n+2) { border-bottom: none; }
+  .info-label {
+    font-weight: 600;
+    color: #555;
+    white-space: nowrap;
+    font-size: 9.5px;
+  }
+  .info-val {
+    font-weight: 700;
+    color: #111;
+    text-align: right;
+    font-size: 10px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    max-width: 68%;
+  }
+
+  /* Full-Screen 1-31 Table (No Vertical/Horizontal Scroll on Screen) */
+  .table-wrapper {
+    flex: 1;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+    border: 1px solid #444;
+    overflow: auto;
+    -webkit-overflow-scrolling: touch;
+    overscroll-behavior: contain;
+    background: transparent;
+  }
+  table.att-table {
+    width: 100%;
+    height: max-content;
+    min-height: 100%;
+    table-layout: fixed;
+    border-collapse: collapse;
+    background: transparent;
+  }
+  table.att-table th, table.att-table td {
+    border: 1px solid #aaa;
+    padding: 2px 3px;
+    text-align: center;
+    font-size: 11.5px;
+    line-height: 1.15;
+    min-height: 24px;
+  }
+  table.att-table thead th {
+    background: #2c3e50;
+    color: #fff;
+    padding: 3px 2px;
+    font-size: 10px;
+    height: 20px;
+  }
+  table.att-table tbody td:first-child {
+    background: rgba(241, 243, 245, 0.92);
+    font-weight: bold;
+    font-size: 10px;
+  }
+  table.att-table tbody tr:nth-child(even) td:not(:first-child) {
+    background: rgba(250, 250, 250, 0.65);
+  }
+  table.att-table tbody tr:nth-child(odd) td:not(:first-child) {
+    background: rgba(255, 255, 255, 0.65);
+  }
+  .sheet-toolbar {
+    display: grid;
+    grid-template-columns: 58px 28px 1fr;
+    align-items: center;
+    min-height: 26px;
+    border: 1px solid #8d9aa5;
+    border-bottom: 0;
+    background: #edf2f7;
+  }
+  .sheet-name-box {
+    height: 25px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-right: 1px solid #9da7af;
+    background: #fff;
+    color: #44515d;
+    font-size: 10.5px;
+    font-weight: 700;
+  }
+  .formula-icon {
+    height: 25px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-right: 1px solid #9da7af;
+    color: #6b2d82;
+    font-family: Georgia, serif;
+    font-style: italic;
+    font-weight: 700;
+  }
+  .formula-bar {
+    height: 25px;
+    display: flex;
+    align-items: center;
+    padding: 0 7px;
+    background: #fff;
+    color: #44515d;
+    font-size: 10.5px;
+  }
+  .excel-column {
+    display: block;
+    color: #b8d5b8;
+    font-size: 8px;
+    line-height: 1;
+    margin-bottom: 2px;
+  }
+  table.att-table tbody td,
+  table.rep-table tbody td {
+    box-shadow: inset 0 0 0 0 transparent;
+  }
+  table.att-table tbody td:focus-within,
+  table.att-table tbody td.selected-cell,
+  table.rep-table tbody td:focus-within {
+    box-shadow: inset 0 0 0 1.5px #217346;
+  }
+  table.rep-table tbody tr:nth-child(even) td {
+    background: #f8fbf9;
+  }
+  table.rep-table tbody tr:nth-child(odd) td {
+    background: #fff;
+  }
+  table.rep-table tbody td:first-child {
+    background: #edf2f7;
+    color: #44515d;
+    font-weight: 700;
+  }
+  .excel-sheet-tab {
+    display: inline-flex;
+    align-items: center;
+    min-height: 22px;
+    margin-top: 5px;
+    padding: 2px 10px;
+    border: 1px solid #9da7af;
+    border-bottom: 0;
+    background: #f7faf8;
+    color: #217346;
+    font-size: 10.5px;
+    font-weight: 700;
+  }
+
+  select.st {
+    width: 100%;
+    height: 100%;
+    border: none;
+    font-weight: bold;
+    min-height: 26px;
+    font-size: 12px;
+    text-align: center;
+    text-align-last: center;
+    outline: none;
+    background: transparent;
+    cursor: pointer;
+    padding: 1px;
+    margin: 0;
+  }
+  input.num-input {
+    width: 100%;
+    height: 100%;
+    border: none;
+    text-align: center;
+    min-height: 26px;
+    font-size: 12px;
+    outline: none;
+    background: transparent;
+    padding: 1px;
+    margin: 0;
+  }
+  input.num-input:focus {
+    background: #eef6ff;
+  }
+
+  /* Compact Calculation & Salary Summary Section */
+  .summary-section {
+    margin-top: 4px;
+    flex-shrink: 0;
+  }
+  .summary-section.hidden {
+    display: none !important;
+  }
+  .total-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    border: 1px solid #444;
+    background: rgba(248, 249, 250, 0.94);
+    text-align: center;
+  }
+  .total-box {
+    padding: 2px 1px;
+    border-right: 1px solid #ccc;
+    font-size: 9px;
+    font-weight: 600;
+    color: #444;
+    line-height: 1.1;
+  }
+  .total-box:last-child { border-right: none; }
+  .total-box span {
+    display: block;
+    font-size: 11px;
+    font-weight: bold;
+    margin-top: 1px;
+  }
+  .calc-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    border: 1px solid #444;
+    border-top: none;
+    background: rgba(255, 248, 250, 0.95);
+    text-align: center;
+  }
+  .calc-box {
+    padding: 2px 1px;
+    border-right: 1px solid #ccc;
+    font-size: 9px;
+    font-weight: 600;
+    color: #333;
+    line-height: 1.1;
+  }
+  .calc-box:last-child { border-right: none; }
+  .calc-box span {
+    display: block;
+    font-size: 11px;
+    font-weight: bold;
+    margin-top: 1px;
+  }
+
+  .green { color: #177a2e; }
+  .red { color: #c00; }
+  .gold { color: #8a6d00; }
+  .blue { color: #1a3a5a; }
+  .purple { color: #b03060; }
+
+  /* Compact Signatures */
+  .sign-row {
+    display: flex;
+    justify-content: space-between;
+    margin-top: 4px;
+    padding: 0 4px;
+    font-size: 10px;
+    font-weight: 600;
+    gap: 10px;
+    flex-shrink: 0;
+  }
+  .sign-block {
+    text-align: center;
+    flex: 1;
+    max-width: 46%;
+  }
+  .sign-val {
+    min-height: 14px;
+    border-bottom: 1px solid #333;
+    padding: 0 4px;
+    margin-bottom: 1px;
+    font-family: 'Georgia', serif;
+    font-style: italic;
+    font-size: 11px;
+    color: #1a3a5a;
+    outline: none;
+  }
+  .sign-val:empty:before {
+    content: attr(data-placeholder);
+    color: #aaa;
+    font-size: 9.5px;
+    font-style: italic;
+  }
+  .sign-label {
+    font-size: 9.5px;
+    color: #444;
+  }
+
+  /* ==================== SIDE DRAWER (LEFT SIDE) ==================== */
+  .drawer-backdrop {
+    position: fixed;
+    inset: 0;
+    background: rgba(15, 23, 42, 0.45);
+    backdrop-filter: blur(2px);
+    -webkit-backdrop-filter: blur(2px);
+    z-index: 998;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.22s ease;
+  }
+  .drawer-backdrop.open {
+    opacity: 1;
+    pointer-events: auto;
+  }
+  .side-drawer {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 78vw;
+    min-width: 264px;
+    max-width: 320px;
+    height: 100dvh;
+    background: #eef2f6;
+    border-right: 1px solid rgba(15, 23, 42, 0.08);
+    box-shadow: 8px 0 32px rgba(15, 23, 42, 0.22);
+    z-index: 999;
+    transform: translateX(-105%);
+    transition: transform 0.26s cubic-bezier(0.22, 1, 0.36, 1);
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    padding: 0;
+  }
+  .side-drawer.open {
+    transform: translateX(0);
+  }
+  .drawer-header {
+    background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
+    border-bottom: 2px solid #b03060;
+    padding: max(14px, env(safe-area-inset-top)) 14px 14px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+    margin: 0;
+    flex-shrink: 0;
+    box-shadow: 0 4px 14px rgba(15, 23, 42, 0.14);
+  }
+  .drawer-title-wrap {
+    min-width: 0;
+  }
+  .drawer-title {
+    font-size: 15.5px;
+    font-weight: 700;
+    color: #fff;
+    letter-spacing: 0.2px;
+    line-height: 1.2;
+  }
+  .drawer-subtitle {
+    font-size: 11px;
+    color: #94a3b8;
+    margin-top: 2px;
+  }
+  .drawer-close {
+    width: 34px;
+    height: 34px;
+    border-radius: 9px;
+    border: 1px solid rgba(255, 255, 255, 0.18);
+    background: rgba(255, 255, 255, 0.08);
+    color: #fff;
+    font-size: 14px;
+    font-weight: 700;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    flex-shrink: 0;
+    padding: 0;
+    transition: background 0.15s ease, transform 0.12s ease;
+  }
+  .drawer-close:hover {
+    background: rgba(255, 255, 255, 0.2);
+  }
+  .drawer-close:active {
+    transform: scale(0.94);
+  }
+  .drawer-body {
+    flex: 1;
+    overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
+    padding: 14px 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  .drawer-section {
+    background: #fff;
+    border: 1px solid rgba(15, 23, 42, 0.07);
+    border-radius: 14px;
+    padding: 12px;
+    margin-bottom: 0;
+    box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04), 0 6px 18px rgba(15, 23, 42, 0.04);
+  }
+  .drawer-sec-title {
+    font-size: 11px;
+    font-weight: 700;
+    color: #64748b;
+    margin-bottom: 10px;
+    text-transform: uppercase;
+    letter-spacing: 0.6px;
+    padding: 0 2px;
+  }
+  .drawer-ctrl-list {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .drawer-ctrl-btn {
+    width: 100%;
+    display: flex;
+    align-items: center;
+    gap: 11px;
+    padding: 10px 11px;
+    border-radius: 11px;
+    border: 1px solid #e2e8f0;
+    background: #f8fafc;
+    color: #0f172a;
+    text-align: left;
+    cursor: pointer;
+    transition: background 0.15s ease, border-color 0.15s ease, transform 0.12s ease, box-shadow 0.15s ease;
+  }
+  .drawer-ctrl-btn:hover {
+    background: #fff;
+    border-color: #cbd5e1;
+    transform: translateY(-1px);
+    box-shadow: 0 4px 12px rgba(15, 23, 42, 0.06);
+  }
+  .drawer-ctrl-btn:active {
+    transform: translateY(0);
+  }
+  .drawer-ctrl-icon {
+    width: 36px;
+    height: 36px;
+    border-radius: 10px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    color: #fff;
+    flex-shrink: 0;
+  }
+  .drawer-ctrl-icon .button-icon {
+    width: 18px;
+    height: 18px;
+  }
+  .drawer-ctrl-icon.hide { background: linear-gradient(135deg, #7c3aed, #6d28d9); }
+  .drawer-ctrl-icon.calc { background: linear-gradient(135deg, #334155, #1e293b); }
+  .drawer-ctrl-icon.pdf { background: linear-gradient(135deg, #be185d, #9d174d); }
+  .drawer-ctrl-icon.rep { background: linear-gradient(135deg, #0d9488, #0f766e); }
+  .drawer-ctrl-icon.wa { background: linear-gradient(135deg, #22c55e, #16a34a); }
+  .drawer-ctrl-text {
+    min-width: 0;
+    flex: 1;
+  }
+  .drawer-ctrl-name {
+    display: block;
+    font-size: 13px;
+    font-weight: 700;
+    color: #0f172a;
+    line-height: 1.25;
+  }
+  .drawer-ctrl-desc {
+    display: block;
+    font-size: 11px;
+    color: #64748b;
+    margin-top: 1px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .drawer-ctrl-badge {
+    font-size: 10px;
+    font-weight: 700;
+    padding: 3px 7px;
+    border-radius: 999px;
+    background: #ecfdf5;
+    color: #047857;
+    border: 1px solid #a7f3d0;
+    flex-shrink: 0;
+  }
+  .drawer-ctrl-badge.is-hidden {
+    background: #fef2f2;
+    color: #b91c1c;
+    border-color: #fecaca;
+  }
+  .drawer-ctrl-arrow {
+    color: #94a3b8;
+    font-size: 16px;
+    font-weight: 700;
+    line-height: 1;
+    flex-shrink: 0;
+  }
+  .drawer-footer {
+    padding: 10px 14px max(14px, env(safe-area-inset-bottom));
+    text-align: center;
+    font-size: 10.5px;
+    color: #64748b;
+    border-top: 1px solid #e2e8f0;
+    background: #f8fafc;
+    flex-shrink: 0;
+  }
+  .drawer-field {
+    margin-bottom: 6px;
+  }
+  .drawer-field:last-child {
+    margin-bottom: 0;
+  }
+  .drawer-field label {
+    display: block;
+    font-size: 10.5px;
+    font-weight: 600;
+    color: #1e3a5f;
+    margin-bottom: 2px;
+  }
+  .drawer-field select, .drawer-field input {
+    width: 100%;
+    padding: 5px 6px;
+    border: 1px solid #ced4da;
+    border-radius: 4px;
+    font-size: 12px;
+    background: #fff;
+  }
+  .drawer-row-2 {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 5px;
+  }
+  .drawer-btn-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 5px;
+  }
+  .drawer-action-buttons {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-wrap: wrap;
+  }
+  .drawer-action-buttons .d-btn {
+    flex: 0 0 auto;
+  }
+  .drawer-action-buttons .drive-sync-btn {
+    flex: 0 0 100%;
+    width: 100%;
+    min-height: 44px;
+    font-size: 14px;
+  }
+  .d-btn {
+    padding: 6px 6px;
+    border: none;
+    border-radius: 5px;
+    font-size: 11px;
+    font-weight: 600;
+    cursor: pointer;
+    text-align: center;
+    color: #fff;
+    text-decoration: none;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 3px;
+  }
+  .d-btn:disabled { opacity: 0.55; cursor: not-allowed; }
+  .d-btn[hidden] { display: none; }
+  .d-btn.icon-only {
+    width: 40px;
+    min-width: 40px;
+    min-height: 38px;
+    padding: 6px;
+    margin-inline: auto;
+    border: 1px solid #d9dee4;
+    background: #f3f5f7;
+    color: #344054;
+  }
+  .d-btn.icon-only.bg-add { background: #198754; border-color: #198754; color: #fff; }
+  .d-btn.icon-only.bg-edit { background: #0d6efd; border-color: #0d6efd; color: #fff; }
+  .d-btn.icon-only.bg-del { background: #dc3545; border-color: #dc3545; color: #fff; }
+  .d-btn.icon-only.bg-pdf { background: #b03060; border-color: #b03060; color: #fff; }
+  .d-btn.icon-only.bg-calc { background: #2c3e50; border-color: #2c3e50; color: #fff; }
+  .d-btn.icon-only.bg-rep { background: #0f9d8a; border-color: #0f9d8a; color: #fff; }
+  .d-btn.icon-only.bg-hide { background: #6f42c1; border-color: #6f42c1; color: #fff; }
+  .d-btn.icon-only.bg-backup { background: #0f5132; border-color: #0f5132; color: #fff; }
+  .d-btn.icon-only.bg-restore { background: #084298; border-color: #084298; color: #fff; }
+  .d-btn.icon-only.bg-reset { background: #fd7e14; border-color: #fd7e14; color: #fff; }
+  .d-btn.icon-only.bg-gdrive { background: #1a73e8; border-color: #1a73e8; color: #fff; }
+  .d-btn.icon-only.bg-wa { background: #25d366; border-color: #25d366; color: #fff; }
+  .d-btn.icon-only.bg-github { background: #24292f; border-color: #24292f; color: #fff; }
+  .d-btn.icon-only.bg-insta { background: linear-gradient(45deg, #f09433, #e6683c, #dc2743, #cc2366, #bc1888); border-color: #dc2743; color: #fff; }
+  .d-btn.icon-only.bg-yt { background: #ff0000; border-color: #ff0000; color: #fff; }
+  .d-btn.icon-only.bg-share { background: #0d9488; border-color: #0d9488; color: #fff; }
+  .d-btn.icon-only.bg-install { background: #7c3aed; border-color: #7c3aed; color: #fff; }
+  .d-btn.icon-only.d-btn-full {
+    width: 40px;
+    grid-column: auto;
+  }
+  .button-icon {
+    display: block;
+    width: 20px;
+    height: 20px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.8;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    flex: 0 0 auto;
+  }
+  .d-btn-full {
+    grid-column: span 2;
+  }
+  .bg-add { background: #198754; }
+  .bg-edit { background: #0d6efd; }
+  .bg-del { background: #dc3545; }
+  .bg-pdf { background: #b03060; }
+  .bg-calc { background: #2c3e50; }
+  .bg-rep { background: #0f9d8a; }
+  .bg-hide { background: #6f42c1; }
+  .bg-backup { background: #0f5132; }
+  .bg-restore { background: #084298; }
+  .bg-reset { background: #fd7e14; }
+  .bg-gdrive { background: #1a73e8; }
+  .bg-wa { background: #25d366; color: #0b2e13; }
+  .bg-github { background: #24292f; }
+  .bg-insta { background: linear-gradient(45deg, #f09433, #e6683c, #dc2743, #cc2366, #bc1888); }
+  .bg-yt { background: #ff0000; }
+  .bg-share { background: #0d9488; }
+  .bg-install { background: #7c3aed; }
+  .bg-signout { background: #64748b; }
+  .cloud-account-btn {
+    grid-column: 1 / -1;
+    width: 100%;
+    min-height: 44px;
+    font-size: 14px;
+  }
+  .cloud-account-btn.bg-gdrive {
+    background: #188038;
+  }
+  .side-drawer .backup-tools .d-btn.icon-only.bg-backup {
+    background: #0f5132;
+    border-color: #0f5132;
+  }
+  .side-drawer .backup-tools .d-btn.icon-only.bg-restore {
+    background: #084298;
+    border-color: #084298;
+  }
+  .side-drawer .backup-tools .d-btn.icon-only.bg-reset {
+    background: #fd7e14;
+    border-color: #fd7e14;
+  }
+  .backup-tools { margin-top: 5px; }
+  .backup-tools summary {
+    width: 28px;
+    height: 24px;
+    margin-left: auto;
+    border-radius: 4px;
+    background: #eef2f6;
+    color: #495057;
+    cursor: pointer;
+    font-size: 16px;
+    font-weight: 700;
+    line-height: 24px;
+    list-style: none;
+    text-align: center;
+    box-shadow: 0 2px 0 rgba(15, 23, 42, 0.2), 0 4px 7px rgba(15, 23, 42, 0.12);
+    transition: filter 0.12s ease, box-shadow 0.12s ease;
+  }
+  .backup-tools summary:hover { filter: brightness(0.96); }
+  .backup-tools summary:active { box-shadow: 0 1px 0 rgba(15, 23, 42, 0.2); }
+  .backup-tools summary::-webkit-details-marker { display: none; }
+  .backup-tools[open] summary { transform: rotate(180deg); }
+  .backup-tools .drawer-btn-grid {
+    grid-template-columns: repeat(3, 1fr);
+    margin-top: 5px;
+  }
+
+  .retention-note {
+    font-size: 10px;
+    color: #495057;
+    background: #eef2f6;
+    border-radius: 4px;
+    padding: 4px 6px;
+    margin-bottom: 5px;
+    line-height: 1.25;
+  }
+  .save-badge {
+    font-size: 10px;
+    color: #198754;
+    font-weight: 600;
+    text-align: center;
+    margin-top: 4px;
+  }
+
+  /* Hidden Section Mode (Hides Info Grid & Calculation on Main Card) */
+  .hide-details-mode .info-grid,
+  .hide-details-mode .summary-section {
+    display: none !important;
+  }
+
+  /* All Workers Monthly Salary Sheet View */
+  .report-section {
+    display: none;
+    flex-direction: column;
+    flex: 1;
+    min-height: 0;
+    overflow-y: auto;
+  }
+  .report-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 6px;
+    background: #f8f9fa;
+    padding: 6px 8px;
+    border: 1px solid #dee2e6;
+    border-radius: 5px;
+    margin-bottom: 6px;
+  }
+  .report-title {
+    font-size: 12.5px;
+    font-weight: bold;
+    color: #2c3e50;
+  }
+  .report-table-wrap {
+    overflow-x: auto;
+    border: 1px solid #333;
+  }
+  table.rep-table {
+    width: 100%;
+    border-collapse: collapse;
+    min-width: 560px;
+    font-size: 11px;
+  }
+  table.rep-table th, table.rep-table td {
+    border: 1px solid #888;
+    padding: 4px 3px;
+    text-align: center;
+  }
+  table.rep-table th {
+    background: #2c3e50;
+    color: #fff;
+    font-weight: 600;
+  }
+  table.rep-table td.text-left {
+    text-align: left;
+    font-weight: 600;
+  }
+  table.rep-table tfoot td {
+    background: #fff8fa;
+    font-weight: bold;
+    border-top: 2px solid #333;
+    font-size: 11.5px;
+  }
+
+  /* ==================== MOBILE PHONE OPTIMIZATION ==================== */
+  button, select, input, a.d-btn {
+    -webkit-tap-highlight-color: transparent;
+    touch-action: manipulation;
+  }
+  button, .d-btn {
+    min-height: 34px;
+  }
+  .menu-dots-btn { width: 40px; height: 38px; }
+  .nav-arrow-btn { min-width: 42px; min-height: 36px; font-size: 14px; }
+  .main-worker-pill { font-size: 11.5px; padding: 5px 6px; }
+  .info-item { min-height: 28px; padding: 4px 6px; }
+  .info-label { font-size: 10.5px; }
+  .info-val { font-size: 11px; }
+  .total-box, .calc-box { padding: 4px 2px; font-size: 9.5px; }
+  .total-box span, .calc-box span { font-size: 12px; }
+  .drawer-close, .d-btn { min-height: 38px; font-size: 12px; }
+  .drawer-field select, .drawer-field input { min-height: 40px; font-size: 14px; }
+  .side-drawer { padding-bottom: max(12px, env(safe-area-inset-bottom)); }
+
+  .cloud-conflict-dialog {
+    width: min(94vw, 680px);
+    max-height: 85dvh;
+    padding: 20px;
+    border: 0;
+    border-radius: 12px;
+    box-shadow: 0 16px 48px rgba(0, 0, 0, 0.3);
+    color: #222;
+  }
+  .cloud-conflict-dialog::backdrop { background: rgba(15, 23, 42, 0.6); }
+  .cloud-conflict-dialog h2 { margin: 0 0 8px; color: #b03060; font-size: 19px; }
+  .cloud-conflict-count { margin: 0 0 14px; font-size: 14px; }
+  .cloud-conflict-list { max-height: 58dvh; overflow-y: auto; }
+  .cloud-conflict-item { padding: 12px 0; border-top: 1px solid #ddd; }
+  .cloud-conflict-item strong { display: block; margin-bottom: 6px; overflow-wrap: anywhere; }
+  .cloud-conflict-option { display: flex; align-items: flex-start; gap: 8px; padding: 5px 0; font-size: 14px; }
+  .cloud-conflict-option input { margin-top: 3px; flex: 0 0 auto; }
+  .cloud-conflict-option span { overflow-wrap: anywhere; white-space: pre-wrap; }
+  .cloud-conflict-apply {
+    width: 100%;
+    margin-top: 12px;
+    padding: 11px;
+    border: 0;
+    border-radius: 7px;
+    background: #b03060;
+    color: #fff;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  .cloud-conflict-apply.icon-only {
+    display: flex;
+    width: 44px;
+    height: 44px;
+    min-height: 44px;
+    margin-left: auto;
+    align-items: center;
+    justify-content: center;
+  }
+
+  @media (max-width: 380px) {
+    .card { padding-left: 4px; padding-right: 4px; }
+    h1.company-name { font-size: 14px; }
+    .addr { font-size: 9px; }
+    table.att-table th, table.att-table td { font-size: 10.5px; padding-left: 1px; padding-right: 1px; }
+    table.att-table thead th { font-size: 9.5px; }
+    select.st, input.num-input { font-size: 11px; }
+    .total-box, .calc-box { font-size: 8.5px; }
+    .total-box span, .calc-box span { font-size: 11px; }
+  }
+  @media (max-height: 620px) {
+    .table-wrapper { min-height: 150px; }
+    .info-item { min-height: 24px; }
+    .sign-row { margin-top: 2px; }
+  }
+
+  /* Single Page A4 Print Optimization */
+  @page {
+    size: A4 portrait;
+    margin: 7mm;
+  }
+  @media print {
+    html, body {
+      height: auto;
+      overflow: visible;
+      background: #fff;
+      padding: 0;
+      margin: 0;
+      -webkit-print-color-adjust: exact;
+      print-color-adjust: exact;
+    }
+    .card {
+      height: auto;
+      border: 1.5px solid #000;
+      box-shadow: none;
+      max-width: 100%;
+      width: 100%;
+      padding: 8px 10px;
+      display: block;
+    }
+    .menu-dots-btn, .profile-head-btn, .main-arrow-bar, .drawer-backdrop, .side-drawer, .profile-screen, .pdf-modal, .no-print { display: none !important; }
+    .editable-field, .sign-val { border-color: transparent !important; background: transparent !important; }
+    .editable-field:empty:before, .sign-val:empty:before { content: ""; }
+    .header-box { display: block; text-align: center; padding-bottom: 4px; margin-bottom: 6px; }
+    .header-title-wrap { background: transparent; padding: 0; }
+    h1.company-name { color: #b03060; font-size: 19px; }
+    .addr { color: #555; font-size: 11px; margin-top: 1px; }
+    .info-grid { margin-bottom: 6px; font-size: 11px; }
+    .info-item { padding: 3px 8px; }
+    .info-label, .info-val { font-size: 11px; max-width: none; }
+    .table-wrapper { display: block; border: 1px solid #000; overflow: visible; }
+    table.att-table { height: auto; }
+    table.att-table th, table.att-table td {
+      padding: 2px 4px;
+      font-size: 11px;
+      line-height: 1.15;
+      border: 1px solid #555;
+      height: auto;
+    }
+    table.att-table thead th {
+      padding: 4px 4px;
+      background: #2c3e50 !important;
+      color: #fff !important;
+    }
+    select.st { appearance: none; -webkit-appearance: none; font-size: 11.5px; }
+    input.num-input { font-size: 11px; }
+    .summary-section { margin-top: 6px; }
+    .total-box, .calc-box { padding: 3px 4px; font-size: 10.5px; }
+    .total-box span, .calc-box span { font-size: 13.5px; margin-top: 1px; }
+    .sign-row { margin-top: 16px; font-size: 11.5px; }
+    .sign-val { min-height: 18px; font-size: 13px; }
+    table.rep-table { min-width: 100%; font-size: 11px; }
+    table.rep-table th { background: #2c3e50 !important; color: #fff !important; }
+  }
+
+  /* Profile Header Button & Profile Settings Screen */
+  .profile-head-btn {
+    position: relative;
+    background: #f1f3f5;
+    color: #2c3e50;
+    border: 1px solid #ced4da;
+    border-radius: 50%;
+    width: 32px;
+    height: 32px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    flex-shrink: 0;
+    padding: 0;
+  }
+  .profile-head-btn:hover {
+    background: #e2e8f0;
+  }
+  .profile-head-btn .button-icon {
+    width: 17px;
+    height: 17px;
+  }
+  .profile-head-btn img.profile-head-img {
+    width: 100%;
+    height: 100%;
+    border-radius: 50%;
+    object-fit: cover;
+    display: block;
+  }
+  .profile-head-btn.is-signed-in::after {
+    content: "";
+    position: absolute;
+    top: -1px;
+    right: -1px;
+    width: 9px;
+    height: 9px;
+    border-radius: 50%;
+    background: #16a34a;
+    border: 1.5px solid #fff;
+  }
+  .profile-screen {
+    position: fixed;
+    inset: 0;
+    z-index: 950;
+    background: #eef2f6;
+    display: none;
+    flex-direction: column;
+    overflow: hidden;
+  }
+  .profile-screen.open {
+    display: flex;
+    animation: profileScreenIn 0.2s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  @keyframes profileScreenIn {
+    from { opacity: 0; transform: translateY(10px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  .profile-header {
+    background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
+    color: #fff;
+    border-bottom: 2px solid #b03060;
+    padding: max(12px, env(safe-area-inset-top)) 14px 12px;
+    display: flex;
+    align-items: center;
+    flex-shrink: 0;
+    box-shadow: 0 4px 18px rgba(15, 23, 42, 0.16);
+  }
+  .profile-header-inner {
+    width: 100%;
+    max-width: 660px;
+    margin: 0 auto;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+  .profile-back-btn {
+    width: 38px;
+    height: 38px;
+    border-radius: 10px;
+    border: 1px solid rgba(255, 255, 255, 0.18);
+    background: rgba(255, 255, 255, 0.08);
+    color: #fff;
+    font-size: 18px;
+    font-weight: 700;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    flex-shrink: 0;
+    transition: background 0.15s ease, transform 0.12s ease;
+  }
+  .profile-back-btn:hover {
+    background: rgba(255, 255, 255, 0.18);
+  }
+  .profile-back-btn:active {
+    transform: scale(0.95);
+  }
+  .profile-header-title {
+    font-size: 16px;
+    font-weight: 700;
+    letter-spacing: 0.2px;
+    line-height: 1.25;
+  }
+  .profile-header-sub {
+    font-size: 11.5px;
+    color: #94a3b8;
+    margin-top: 1px;
+  }
+  .profile-body {
+    flex: 1;
+    overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
+  }
+  .profile-inner {
+    width: 100%;
+    max-width: 660px;
+    margin: 0 auto;
+    padding: 14px 14px max(28px, env(safe-area-inset-bottom));
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+  .profile-card {
+    background: #fff;
+    border: 1px solid rgba(15, 23, 42, 0.07);
+    border-radius: 14px;
+    padding: 16px;
+    box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04), 0 6px 20px rgba(15, 23, 42, 0.04);
+  }
+  .profile-hero-card {
+    padding: 0;
+    overflow: hidden;
+  }
+  .profile-hero-banner {
+    height: 76px;
+    background: linear-gradient(125deg, #0f172a 0%, #1e3a5f 55%, #881337 100%);
+    position: relative;
+  }
+  .profile-hero-banner::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(circle at 82% 25%, rgba(255, 255, 255, 0.14), transparent 55%);
+    pointer-events: none;
+  }
+  .profile-hero-content {
+    padding: 0 16px 16px;
+    margin-top: -40px;
+    position: relative;
+    z-index: 1;
+  }
+  .profile-card-title {
+    font-size: 13px;
+    font-weight: 700;
+    color: #0f172a;
+    margin-bottom: 12px;
+    padding-bottom: 9px;
+    border-bottom: 1px solid #eef2f6;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+  .profile-title-group {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .profile-title-badge {
+    width: 28px;
+    height: 28px;
+    border-radius: 8px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+  .profile-title-badge .button-icon {
+    width: 16px;
+    height: 16px;
+  }
+  .profile-title-badge.cloud { background: #e0f2fe; color: #0369a1; }
+  .profile-title-badge.worker { background: #ecfdf5; color: #047857; }
+  .profile-title-badge.backup { background: #f5f3ff; color: #6d28d9; }
+  .profile-title-badge.social { background: #ffe4e6; color: #be123c; }
+  .profile-hero {
+    display: flex;
+    align-items: flex-end;
+    gap: 14px;
+    margin-bottom: 12px;
+    flex-wrap: wrap;
+  }
+  .profile-avatar-wrap {
+    position: relative;
+    flex-shrink: 0;
+  }
+  .profile-avatar {
+    width: 80px;
+    height: 80px;
+    border-radius: 50%;
+    background: linear-gradient(145deg, #1e293b 0%, #0f172a 100%);
+    color: #fff;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+    flex-shrink: 0;
+    border: 4px solid #fff;
+    box-shadow: 0 6px 18px rgba(15, 23, 42, 0.18);
+    padding: 0;
+    cursor: pointer;
+    transition: transform 0.15s ease, box-shadow 0.15s ease;
+  }
+  .profile-avatar:hover {
+    transform: translateY(-1px);
+    box-shadow: 0 8px 22px rgba(37, 99, 235, 0.24);
+  }
+  .profile-avatar img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+  }
+  .profile-avatar .button-icon {
+    width: 34px;
+    height: 34px;
+  }
+  .profile-avatar-cam {
+    position: absolute;
+    right: 0;
+    bottom: 2px;
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, #2563eb 0%, #1d4ed8 100%);
+    color: #fff;
+    border: 2.5px solid #fff;
+    box-shadow: 0 3px 8px rgba(37, 99, 235, 0.35);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    padding: 0;
+    transition: transform 0.12s ease;
+  }
+  .profile-avatar-cam:hover {
+    transform: scale(1.06);
+  }
+  .profile-avatar-cam .button-icon {
+    width: 14px;
+    height: 14px;
+  }
+  .profile-photo-actions {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-top: 8px;
+    flex-wrap: wrap;
+  }
+  .profile-photo-btn {
+    min-height: 32px;
+    padding: 5px 12px;
+    font-size: 11.5px;
+    border-radius: 8px;
+    background: #eff6ff;
+    color: #1d4ed8;
+    border: 1px solid #bfdbfe;
+    font-weight: 600;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    cursor: pointer;
+    transition: background 0.15s ease, border-color 0.15s ease;
+  }
+  .profile-photo-btn:hover {
+    background: #dbeafe;
+    border-color: #93c5fd;
+  }
+  .profile-photo-btn.danger {
+    background: #fff1f2;
+    color: #be123c;
+    border-color: #fecdd3;
+  }
+  .profile-photo-btn.danger:hover {
+    background: #ffe4e6;
+    border-color: #fda4af;
+  }
+  .profile-photo-btn .button-icon {
+    width: 14px;
+    height: 14px;
+  }
+  .profile-photo-btn[hidden] {
+    display: none;
+  }
+  .profile-photo-status {
+    font-size: 11.5px;
+    color: #be123c;
+    margin-top: 6px;
+    font-weight: 500;
+  }
+  .profile-photo-status.ok {
+    color: #15803d;
+  }
+  .profile-photo-status[hidden] {
+    display: none;
+  }
+  .profile-identity {
+    min-width: 180px;
+    flex: 1;
+    padding-top: 44px;
+  }
+  .profile-name {
+    font-size: 17px;
+    font-weight: 700;
+    color: #0f172a;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    letter-spacing: -0.1px;
+  }
+  .profile-email {
+    font-size: 12.5px;
+    color: #64748b;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    margin-top: 2px;
+  }
+  .profile-btn-row {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 8px;
+    margin-top: 8px;
+  }
+  .profile-labeled-btn {
+    width: 100%;
+    min-height: 44px;
+    padding: 8px 6px;
+    font-size: 12px;
+    font-weight: 600;
+    gap: 6px;
+    border-radius: 10px;
+    border: 1px solid transparent;
+    transition: transform 0.12s ease, background 0.15s ease, box-shadow 0.15s ease;
+  }
+  .profile-labeled-btn:hover {
+    transform: translateY(-1px);
+  }
+  .profile-labeled-btn:active {
+    transform: translateY(0);
+  }
+  .profile-labeled-btn .button-icon {
+    width: 17px;
+    height: 17px;
+  }
+  .profile-card .profile-labeled-btn.bg-add {
+    background: #ecfdf5;
+    color: #047857;
+    border-color: #a7f3d0;
+  }
+  .profile-card .profile-labeled-btn.bg-add:hover { background: #d1fae5; }
+  .profile-card .profile-labeled-btn.bg-edit {
+    background: #eff6ff;
+    color: #1d4ed8;
+    border-color: #bfdbfe;
+  }
+  .profile-card .profile-labeled-btn.bg-edit:hover { background: #dbeafe; }
+  .profile-card .profile-labeled-btn.bg-del {
+    background: #fff1f2;
+    color: #be123c;
+    border-color: #fecdd3;
+  }
+  .profile-card .profile-labeled-btn.bg-del:hover { background: #ffe4e6; }
+  .profile-tile-btn {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    min-height: 68px;
+    padding: 10px 6px;
+    border-radius: 12px;
+    border: 1px solid #e2e8f0;
+    background: #f8fafc;
+    color: #1e293b;
+    font-size: 11.5px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background 0.15s ease, border-color 0.15s ease, transform 0.12s ease;
+  }
+  .profile-tile-btn:hover {
+    transform: translateY(-1px);
+    box-shadow: 0 4px 10px rgba(15, 23, 42, 0.06);
+  }
+  .profile-tile-icon {
+    width: 34px;
+    height: 34px;
+    border-radius: 10px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    color: #fff;
+  }
+  .profile-tile-icon .button-icon {
+    width: 18px;
+    height: 18px;
+  }
+  .profile-tile-btn.backup .profile-tile-icon { background: linear-gradient(135deg, #059669, #047857); }
+  .profile-tile-btn.restore .profile-tile-icon { background: linear-gradient(135deg, #2563eb, #1d4ed8); }
+  .profile-tile-btn.reset .profile-tile-icon { background: linear-gradient(135deg, #f97316, #ea580c); }
+  .profile-tile-btn.backup:hover { background: #ecfdf5; border-color: #a7f3d0; }
+  .profile-tile-btn.restore:hover { background: #eff6ff; border-color: #bfdbfe; }
+  .profile-tile-btn.reset:hover { background: #fff7ed; border-color: #fed7aa; }
+  .profile-social-grid {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 8px;
+  }
+  .profile-social-btn {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    min-height: 70px;
+    padding: 10px 4px;
+    border-radius: 12px;
+    border: 1px solid #e2e8f0;
+    background: #f8fafc;
+    color: #1e293b;
+    text-decoration: none;
+    font-size: 11px;
+    font-weight: 600;
+    cursor: pointer;
+    text-align: center;
+    transition: transform 0.12s ease, background 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease;
+  }
+  .profile-social-btn:hover {
+    background: #fff;
+    border-color: #cbd5e1;
+    transform: translateY(-1px);
+    box-shadow: 0 4px 10px rgba(15, 23, 42, 0.06);
+  }
+  .profile-social-icon {
+    width: 34px;
+    height: 34px;
+    border-radius: 10px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    color: #fff;
+  }
+  .profile-social-icon .button-icon {
+    width: 18px;
+    height: 18px;
+  }
+  .profile-social-icon.insta { background: linear-gradient(45deg, #f09433, #e6683c, #dc2743, #cc2366, #bc1888); }
+  .profile-social-icon.yt { background: #dc2626; }
+  .profile-social-icon.github { background: #1e293b; }
+  .profile-social-icon.share { background: #0d9488; }
+  .profile-social-icon.install { background: #7c3aed; }
+  .profile-status-note {
+    font-size: 12px;
+    color: #334155;
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+    border-radius: 10px;
+    padding: 9px 11px;
+    margin-bottom: 10px;
+    line-height: 1.45;
+  }
+  .profile-card .drawer-field label {
+    font-size: 11.5px;
+    font-weight: 600;
+    color: #475569;
+    margin-bottom: 5px;
+    letter-spacing: 0.1px;
+  }
+  .profile-card .drawer-field select,
+  .profile-card .drawer-field input {
+    min-height: 42px;
+    font-size: 14px;
+    padding: 7px 11px;
+    border: 1px solid #cbd5e1;
+    border-radius: 9px;
+    background: #f8fafc;
+    color: #0f172a;
+    transition: border-color 0.15s ease, box-shadow 0.15s ease, background 0.15s ease;
+  }
+  .profile-card .drawer-field select:focus,
+  .profile-card .drawer-field input:focus {
+    outline: none;
+    background: #fff;
+    border-color: #2563eb;
+    box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.14);
+  }
+  .profile-card .drawer-field {
+    margin-bottom: 11px;
+  }
+  .profile-card .drive-sync-btn {
+    width: 100%;
+    min-height: 46px;
+    font-size: 13.5px;
+    font-weight: 600;
+    border-radius: 10px;
+    background: linear-gradient(135deg, #1a73e8 0%, #1557b0 100%);
+    box-shadow: 0 4px 12px rgba(26, 115, 232, 0.22);
+    gap: 8px;
+    transition: transform 0.12s ease, filter 0.15s ease;
+  }
+  .profile-card .cloud-account-btn.bg-gdrive {
+    width: 100%;
+    min-height: 46px;
+    font-size: 14px;
+    font-weight: 600;
+    border-radius: 10px;
+    background: linear-gradient(135deg, #16a34a 0%, #15803d 100%);
+    box-shadow: 0 4px 12px rgba(22, 163, 74, 0.22);
+    gap: 8px;
+    transition: transform 0.12s ease, filter 0.15s ease;
+  }
+  .profile-card .drive-sync-btn:hover,
+  .profile-card .cloud-account-btn.bg-gdrive:hover {
+    filter: brightness(1.05);
+    transform: translateY(-1px);
+  }
+  .profile-card .save-badge {
+    display: inline-flex;
+    align-items: center;
+    margin: 0;
+    padding: 3px 9px;
+    font-size: 10.5px;
+    font-weight: 700;
+    border-radius: 999px;
+    background: #ecfdf5;
+    color: #047857;
+    border: 1px solid #a7f3d0;
+  }
+  .profile-logout-bar {
+    margin-top: 2px;
+  }
+  .profile-logout-btn {
+    width: 100%;
+    min-height: 46px;
+    font-size: 14px;
+    font-weight: 600;
+    border-radius: 12px;
+    background: #fff1f2;
+    color: #be123c;
+    border: 1px solid #fecdd3;
+    gap: 8px;
+    box-shadow: 0 1px 3px rgba(190, 18, 60, 0.08);
+    transition: background 0.15s ease, border-color 0.15s ease;
+  }
+  .profile-logout-btn:hover {
+    background: #ffe4e6;
+    border-color: #fda4af;
+  }
+  .profile-footer-note {
+    text-align: center;
+    font-size: 11px;
+    color: #64748b;
+    padding: 4px 0 2px;
+  }
+  @media (max-width: 440px) {
+    .profile-hero {
+      align-items: flex-start;
+    }
+    .profile-identity {
+      padding-top: 42px;
+      min-width: 0;
+    }
+    .profile-social-grid {
+      grid-template-columns: repeat(3, 1fr);
+    }
+  }
+  /* Print / PDF Action Modal */
+  .pdf-modal {
+    position: fixed;
+    inset: 0;
+    z-index: 1100;
+    background: rgba(15, 23, 42, 0.5);
+    backdrop-filter: blur(2px);
+    -webkit-backdrop-filter: blur(2px);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+  }
+  .pdf-modal.open {
+    display: flex;
+  }
+  .pdf-modal-card {
+    width: 100%;
+    max-width: 360px;
+    background: #fff;
+    border-radius: 16px;
+    overflow: hidden;
+    box-shadow: 0 20px 50px rgba(15, 23, 42, 0.28);
+    border: 1px solid rgba(15, 23, 42, 0.08);
+  }
+  .pdf-modal-head {
+    background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
+    color: #fff;
+    padding: 13px 16px;
+    border-bottom: 2px solid #b03060;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+  .pdf-modal-title {
+    font-size: 15px;
+    font-weight: 700;
+  }
+  .pdf-modal-body {
+    padding: 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  .pdf-modal-sub {
+    font-size: 12.5px;
+    color: #475569;
+    line-height: 1.4;
+    margin: 0;
+  }
+  .pdf-action-btn {
+    width: 100%;
+    min-height: 46px;
+    padding: 10px 14px;
+    border-radius: 10px;
+    border: 1px solid transparent;
+    font-size: 13.5px;
+    font-weight: 700;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    cursor: pointer;
+    transition: transform 0.12s ease, filter 0.15s ease;
+  }
+  .pdf-action-btn:hover { filter: brightness(1.05); transform: translateY(-1px); }
+  .pdf-action-btn:disabled { opacity: 0.6; cursor: not-allowed; transform: none; }
+  .pdf-action-btn.primary {
+    background: linear-gradient(135deg, #be185d 0%, #9d174d 100%);
+    color: #fff;
+    box-shadow: 0 4px 12px rgba(190, 24, 93, 0.25);
+  }
+  .pdf-action-btn.secondary {
+    background: #f1f5f9;
+    color: #0f172a;
+    border-color: #cbd5e1;
+  }
+  .pdf-action-btn .button-icon {
+    width: 18px;
+    height: 18px;
+  }
+  .pdf-modal-status {
+    font-size: 12px;
+    padding: 8px 10px;
+    border-radius: 8px;
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+    color: #334155;
+    text-align: center;
+    line-height: 1.35;
+  }
+  .pdf-modal-status.ok {
+    background: #ecfdf5;
+    border-color: #a7f3d0;
+    color: #047857;
+    font-weight: 600;
+  }
+  .pdf-modal-status.err {
+    background: #fef2f2;
+    border-color: #fecaca;
+    color: #b91c1c;
+    font-weight: 600;
+  }
+  .pdf-modal-status[hidden] { display: none; }
+</style>
+</head>
+<body>
+
+<svg xmlns="http://www.w3.org/2000/svg" aria-hidden="true" style="position:absolute;width:0;height:0;overflow:hidden">
+  <symbol id="icon-person-add" viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H7a4 4 0 0 0-4 4v2"/><circle cx="9.5" cy="7" r="4"/><path d="M19 8v6m-3-3h6"/></symbol>
+  <symbol id="icon-edit" viewBox="0 0 24 24"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L8 18l-4 1 1-4Z"/></symbol>
+  <symbol id="icon-delete" viewBox="0 0 24 24"><path d="M3 6h18m-2 0-.9 14H5.9L5 6m4 0V4h6v2m-5 4v7m4-7v7"/></symbol>
+  <symbol id="icon-eye" viewBox="0 0 24 24"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></symbol>
+  <symbol id="icon-eye-closed" viewBox="0 0 24 24"><path d="m3 3 18 18M10.6 10.6a2 2 0 0 0 2.8 2.8"/><path d="M9.9 5.2A10.7 10.7 0 0 1 12 5c6.4 0 10 7 10 7a17 17 0 0 1-3.1 3.8M6.2 6.2C3.5 8 2 12 2 12s3.6 7 10 7a10.7 10.7 0 0 0 4.1-.8"/></symbol>
+  <symbol id="icon-printer" viewBox="0 0 24 24"><path d="M6 9V3h12v6M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><path d="M6 14h12v7H6z"/><path d="M18 12h.01"/></symbol>
+  <symbol id="icon-report" viewBox="0 0 24 24"><path d="M4 20V10m5 10V4m5 16v-7m5 7V7m-17 16h20"/></symbol>
+  <symbol id="icon-photo" viewBox="0 0 24 24"><path d="M4 7h3l2-3h6l2 3h3a2 2 0 0 1 2 2v10H2V9a2 2 0 0 1 2-2Z"/><circle cx="12" cy="13" r="3.5"/></symbol>
+  <symbol id="icon-mail" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></symbol>
+  <symbol id="icon-signout" viewBox="0 0 24 24"><path d="M10 17l5-5-5-5m5 5H3"/><path d="M12 3h7a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-7"/></symbol>
+  <symbol id="icon-drive" viewBox="0 0 24 24"><path d="m8 3-7 13 3 5h16l3-5-7-13Z"/><path d="m8 3 8 14m-8 0h15M1 16h8"/></symbol>
+  <symbol id="icon-reset" viewBox="0 0 24 24"><path d="M3 11a9 9 0 1 1 2.6 6.4M3 4v7h7"/></symbol>
+  <symbol id="icon-broom" viewBox="0 0 24 24"><path d="m14.5 9.5 5-5"/><path d="m14.5 9.5-7 7"/><path d="M7.5 16.5 3 21l-1-1 4.5-4.5"/><path d="m10 10 4 4-3 3-4-4Z"/><path d="M11 8.5l4.5 4.5"/></symbol>
+  <symbol id="icon-whatsapp" viewBox="0 0 24 24"><path d="M20.5 11.7A8.5 8.5 0 0 1 8 18.9L3.5 20l1.2-4.4A8.5 8.5 0 1 1 20.5 11.7Z"/><path d="M8.2 7.5c.2-.4.4-.4.7-.4h.5c.2 0 .4 0 .5.4l.8 1.9c.1.3.1.5-.1.7l-.6.7c-.2.2-.1.4 0 .6.7 1.3 1.6 2.2 2.9 2.9.2.1.4.2.6-.1l.8-1c.2-.2.4-.2.7-.1l1.8.9c.3.1.5.3.5.5 0 .3-.1 1.2-.6 1.7-.5.5-1.2.8-2 .7-1-.1-2.3-.5-4.2-1.7-2.9-1.9-4.1-4.7-4.2-5.5-.1-.8.1-1.7.6-2.2Z"/></symbol>
+  <symbol id="icon-download" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m7 10 5 5 5-5m-5 5V3"/></symbol>
+  <symbol id="icon-upload" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m17 8-5-5-5 5m5-5v12"/></symbol>
+  <symbol id="icon-instagram" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><path d="M17.5 6.5h.01"/></symbol>
+  <symbol id="icon-youtube" viewBox="0 0 24 24"><path d="M22 12s0-4-1-5-4-1-9-1-8 0-9 1-1 5-1 5 0 4 1 5 4 1 9 1 8 0 9-1 1-5 1-5Z"/><path d="m10 9 5 3-5 3z"/></symbol>
+  <symbol id="icon-code" viewBox="0 0 24 24"><path d="m8 8-4 4 4 4m8-8 4 4-4 4m-3-11-2 14"/></symbol>
+  <symbol id="icon-check" viewBox="0 0 24 24"><path d="m5 12 5 5L20 7"/></symbol>
+  <symbol id="icon-share" viewBox="0 0 24 24"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.7 10.7 6.6-4.4m-6.6 7 6.6 4.4"/></symbol>
+  <symbol id="icon-install" viewBox="0 0 24 24"><rect x="4" y="2" width="16" height="20" rx="2"/><path d="M12 6v9m-4-4 4 4 4-4m-7 7h6"/></symbol>
+  <symbol id="icon-user" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 20c0-3.5 3.6-6 8-6s8 2.5 8 6"/></symbol>
+</svg>
+
+<div class="card" id="mainCard">
+  <!-- Dynamic Watermark Logo -->
+  <div class="watermark" id="watermarkLogo">LOGO</div>
+
+  <!-- Compact Header with 3-Dots Button -->
+  <div class="header-box">
+    <button class="profile-head-btn" id="openProfileBtn" type="button" onclick="openProfileSettings()" title="Profile & Settings" aria-label="Profile & Settings"><svg class="button-icon"><use href="#icon-user"/></svg></button>
+    <div class="header-title-wrap">
+      <div class="company-name-row">
+        <h1 class="company-name editable-field" id="companyName" contenteditable="true" data-placeholder="Enter Company Name" oninput="updateCompany()"></h1>
+        <span class="company-badge" aria-label="Verified company">PRO</span>
+      </div>
+      <div class="addr editable-field" id="companyAddr" contenteditable="true" data-placeholder="Enter Company Address" oninput="saveCompany()"></div>
+    </div>
+    <button class="menu-dots-btn" onclick="openDrawer()" title="Card Controls" aria-label="Card Controls">⋮</button>
+  </div>
+
+  <!-- Main Screen Worker Switch Arrows -->
+  <div class="main-arrow-bar" id="mainArrowBar">
+    <button class="nav-arrow-btn" onclick="stepWorker(-1)" title="Previous Worker" aria-label="Previous Worker">◀</button>
+    <div class="main-worker-pill" id="quickWorkerLabel">Worker 1</div>
+    <button class="nav-arrow-btn" onclick="stepWorker(1)" title="Next Worker" aria-label="Next Worker">▶</button>
+  </div>
+
+  <!-- VIEW 1: FULL-SCREEN INDIVIDUAL WORKER CARD -->
+  <div id="individualView">
+    <!-- Compact Worker Info Box -->
+    <div class="info-grid">
+      <div class="info-item">
+        <span class="info-label">Name:</span>
+        <span class="info-val" id="dispName">-</span>
+      </div>
+      <div class="info-item">
+        <span class="info-label">ID:</span>
+        <span class="info-val" id="dispCard">-</span>
+      </div>
+      <div class="info-item">
+        <span class="info-label">Address:</span>
+        <span class="info-val" id="dispAddr">-</span>
+      </div>
+      <div class="info-item">
+        <span class="info-label">Month:</span>
+        <span class="info-val" id="dispMonth">-</span>
+      </div>
+    </div>
+
+    <!-- Full-Screen 1-31 Table (All Dates Visible Without Scrolling) -->
+    <div class="table-wrapper">
+      <table class="att-table">
+        <thead>
+          <tr>
+            <th style="width: 12%;"><span class="excel-column">A</span>Date</th>
+            <th style="width: 21%;"><span class="excel-column">B</span>P / A</th>
+            <th style="width: 20%;"><span class="excel-column">C</span>All Time</th>
+            <th style="width: 24%;"><span class="excel-column">D</span>Advance (₹)</th>
+            <th style="width: 23%;"><span class="excel-column">E</span>Sign</th>
+          </tr>
+        </thead>
+        <tbody id="rows"></tbody>
+      </table>
+    </div>
+
+    <!-- Compact Calculation & Salary Summary Section -->
+    <div class="summary-section" id="calcSection">
+      <div class="total-grid">
+        <div class="total-box">Present (P)<span class="green" id="tP">0</span></div>
+        <div class="total-box">Half (½)<span class="gold" id="tH">0</span></div>
+        <div class="total-box">Absent (A)<span class="red" id="tA">0</span></div>
+        <div class="total-box">All Time<span class="blue" id="tT">0</span></div>
+      </div>
+      <div class="calc-grid">
+        <div class="calc-box">Eff. Days<span id="tEff">0</span></div>
+        <div class="calc-box">Gross Pay<span class="blue" id="tGross">₹0</span></div>
+        <div class="calc-box">Advance (-)<span class="red" id="tUpad">₹0</span></div>
+        <div class="calc-box">Net Salary<span class="purple" id="tSalary">₹0</span></div>
+      </div>
+    </div>
+
+    <!-- Compact Editable Signatures -->
+    <div class="sign-row">
+      <div class="sign-block">
+        <div class="sign-val" id="workerSign" contenteditable="true" data-placeholder="Sign" oninput="saveCurrentRecord()"></div>
+        <div class="sign-label editable-field" id="workerSignLabel" contenteditable="true" oninput="saveCompany()">Worker Signature</div>
+      </div>
+      <div class="sign-block">
+        <div class="sign-val" id="authSign" contenteditable="true" data-placeholder="Sign" oninput="saveCompany()"></div>
+        <div class="sign-label editable-field" id="authSignLabel" contenteditable="true" oninput="saveCompany()">Authorized Signature</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- VIEW 2: ALL WORKERS MONTHLY SALARY SHEET -->
+  <div id="reportView" class="report-section">
+    <div class="report-header">
+      <div>
+        <div class="report-title">📊 All Workers Monthly Salary Sheet</div>
+        <div style="font-size: 11px; color: #555;">Month: <strong id="repMonthTitle">-</strong></div>
+      </div>
+      <div class="no-print" style="display: flex; gap: 5px; align-items: center;">
+        <input type="month" id="repMonthPicker" onchange="changeReportMonth()" style="padding: 4px; border: 1px solid #ccc; border-radius: 4px; font-size: 11px;">
+        <button class="d-btn icon-only bg-pdf" type="button" onclick="openPdfModal('report')" title="Print / PDF" aria-label="Print / PDF"><svg class="button-icon"><use href="#icon-printer"/></svg></button>
+        <button class="d-btn icon-only bg-calc" onclick="closeMonthlyReport()" title="Back to attendance" aria-label="Back to attendance">←</button>
+      </div>
+    </div>
+
+    <div class="report-table-wrap">
+      <table class="rep-table">
+        <thead>
+          <tr>
+            <th><span class="excel-column">A</span>#</th>
+            <th><span class="excel-column">B</span>Worker Name</th>
+            <th><span class="excel-column">C</span>ID</th>
+            <th><span class="excel-column">D</span>Rate</th>
+            <th><span class="excel-column">E</span>P</th>
+            <th><span class="excel-column">F</span>½</th>
+            <th><span class="excel-column">G</span>A</th>
+            <th><span class="excel-column">H</span>Eff.</th>
+            <th><span class="excel-column">I</span>OT</th>
+            <th><span class="excel-column">J</span>Gross</th>
+            <th><span class="excel-column">K</span>Advance</th>
+            <th><span class="excel-column">L</span>Net Salary</th>
+            <th><span class="excel-column">M</span>Sign</th>
+          </tr>
+        </thead>
+        <tbody id="reportRows"></tbody>
+        <tfoot id="reportFooter"></tfoot>
+      </table>
+    </div>
+
+    <div class="sign-row" style="margin-top: 16px;">
+      <div class="sign-block">
+        <div class="sign-val" contenteditable="true" data-placeholder="Sign"></div>
+        <div class="sign-label">Prepared By</div>
+      </div>
+      <div class="sign-block">
+        <div class="sign-val" id="repAuthSign" contenteditable="true" data-placeholder="Sign"></div>
+        <div class="sign-label">Authorized Signature</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- HALF-SCREEN SIDE DRAWER (LEFT SIDE) & BACKDROP -->
+<div class="drawer-backdrop" id="drawerBackdrop" onclick="closeDrawer()"></div>
+<div class="side-drawer" id="sideDrawer">
+  <div class="drawer-header">
+    <div class="drawer-title-wrap">
+      <div class="drawer-title">Card Controls</div>
+      <div class="drawer-subtitle">Quick card options</div>
+    </div>
+    <button class="drawer-close" type="button" onclick="closeDrawer()" title="Close menu" aria-label="Close menu">✕</button>
+  </div>
+
+  <div class="drawer-body">
+    <div class="drawer-section">
+      <div class="drawer-sec-title">Card Controls</div>
+      <div class="drawer-ctrl-list">
+        <button class="drawer-ctrl-btn" id="toggleHideSecBtn" type="button" onclick="toggleHideSection()" title="Hide section" aria-label="Hide section">
+          <span class="drawer-ctrl-icon hide"><svg class="button-icon"><use href="#icon-eye"/></svg></span>
+          <span class="drawer-ctrl-text">
+            <span class="drawer-ctrl-name">Details Section</span>
+            <span class="drawer-ctrl-desc">Name, address & month</span>
+          </span>
+          <span class="drawer-ctrl-badge" id="hideSecStateBadge">On</span>
+        </button>
+
+        <button class="drawer-ctrl-btn" id="toggleCalcBtn" type="button" onclick="toggleCalc()" title="Hide calculations" aria-label="Hide calculations">
+          <span class="drawer-ctrl-icon calc"><svg class="button-icon"><use href="#icon-eye"/></svg></span>
+          <span class="drawer-ctrl-text">
+            <span class="drawer-ctrl-name">Salary Summary</span>
+            <span class="drawer-ctrl-desc">Totals & net salary</span>
+          </span>
+          <span class="drawer-ctrl-badge" id="calcStateBadge">On</span>
+        </button>
+
+        <button class="drawer-ctrl-btn" type="button" onclick="openPdfModal()" title="Print / PDF" aria-label="Print / PDF">
+          <span class="drawer-ctrl-icon pdf"><svg class="button-icon"><use href="#icon-printer"/></svg></span>
+          <span class="drawer-ctrl-text">
+            <span class="drawer-ctrl-name">Print / PDF</span>
+            <span class="drawer-ctrl-desc">Print or save as PDF</span>
+          </span>
+          <span class="drawer-ctrl-arrow">›</span>
+        </button>
+
+        <button class="drawer-ctrl-btn" type="button" onclick="closeDrawer(); openMonthlyReport();" title="All workers report" aria-label="All workers report">
+          <span class="drawer-ctrl-icon rep"><svg class="button-icon"><use href="#icon-report"/></svg></span>
+          <span class="drawer-ctrl-text">
+            <span class="drawer-ctrl-name">All Workers Report</span>
+            <span class="drawer-ctrl-desc">Monthly salary sheet</span>
+          </span>
+          <span class="drawer-ctrl-arrow">›</span>
+        </button>
+
+        <button class="drawer-ctrl-btn" type="button" onclick="shareAttendancePhotoWhatsApp()" title="Share attendance photo on WhatsApp" aria-label="Share attendance photo on WhatsApp">
+          <span class="drawer-ctrl-icon wa"><svg class="button-icon"><use href="#icon-whatsapp"/></svg></span>
+          <span class="drawer-ctrl-text">
+            <span class="drawer-ctrl-name">WhatsApp Share</span>
+            <span class="drawer-ctrl-desc">Send attendance photo</span>
+          </span>
+          <span class="drawer-ctrl-arrow">›</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <div class="drawer-footer">Kgshankar Attendance Card • Self-Attendance Pro</div>
+</div>
+
+<!-- FULL-SCREEN PROFILE & SETTINGS SCREEN -->
+<section class="profile-screen no-print" id="profileSettingsView" aria-label="Profile and Settings">
+  <div class="profile-header">
+    <div class="profile-header-inner">
+      <button class="profile-back-btn" type="button" onclick="closeProfileSettings()" title="Go back" aria-label="Go back">←</button>
+      <div>
+        <div class="profile-header-title">Profile &amp; Settings</div>
+        <div class="profile-header-sub">Account, cloud sync, workers &amp; backup</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="profile-body">
+    <div class="profile-inner">
+      <!-- 1. Profile Hero & Login Card -->
+      <div class="profile-card profile-hero-card">
+        <div class="profile-hero-banner" aria-hidden="true"></div>
+        <div class="profile-hero-content">
+          <div class="profile-hero">
+            <div class="profile-avatar-wrap">
+              <button class="profile-avatar" id="profileAvatar" type="button" onclick="triggerProfilePhotoPicker()" title="Choose profile photo" aria-label="Choose profile photo">
+                <svg class="button-icon"><use href="#icon-user"/></svg>
+              </button>
+              <button class="profile-avatar-cam" type="button" onclick="triggerProfilePhotoPicker()" title="Change photo" aria-label="Change photo">
+                <svg class="button-icon"><use href="#icon-photo"/></svg>
+              </button>
+            </div>
+            <div class="profile-identity">
+              <div class="profile-name" id="profileDisplayName">Local Profile</div>
+              <div class="profile-email" id="profileEmail">Data is saved on this device</div>
+              <div class="profile-photo-actions">
+                <button class="profile-photo-btn" id="profilePhotoPickBtn" type="button" onclick="triggerProfilePhotoPicker()"><svg class="button-icon"><use href="#icon-photo"/></svg><span id="profilePhotoPickLabel">Add Photo</span></button>
+                <button class="profile-photo-btn danger" id="profilePhotoRemoveBtn" type="button" onclick="removeProfilePhoto()" hidden><svg class="button-icon"><use href="#icon-delete"/></svg>Remove</button>
+              </div>
+              <div class="profile-photo-status" id="profilePhotoStatus" role="status" hidden></div>
+            </div>
+            <input type="file" id="profilePhotoInput" accept="image/*" style="display:none" onchange="handleProfilePhotoChange(event)">
+          </div>
+          <div class="profile-status-note" id="cloudAccountStatus" role="status">Checking Firebase setup…</div>
+          <button class="d-btn bg-gdrive cloud-account-btn" id="cloudSignInBtn" type="button" onclick="window.attendanceCloud?.signIn()" title="Sign in with Gmail" aria-label="Sign in with Gmail"><svg class="button-icon"><use href="#icon-mail"/></svg>Sign in with Gmail</button>
+        </div>
+      </div>
+
+      <!-- 2. Cloud Sync & Google Drive Auto Backup -->
+      <div class="profile-card">
+        <div class="profile-card-title">
+          <span class="profile-title-group">
+            <span class="profile-title-badge cloud"><svg class="button-icon"><use href="#icon-drive"/></svg></span>
+            <span>Cloud Sync &amp; Google Drive</span>
+          </span>
+        </div>
+        <div class="profile-status-note" id="driveAutoSyncStatus" role="status">Preparing Google Drive Auto Backup…</div>
+        <div class="drawer-action-buttons">
+          <button class="d-btn bg-gdrive drive-sync-btn" id="driveAutoSyncBtn" type="button" title="Enable Google Drive Auto Backup" aria-label="Enable Google Drive Auto Backup"><svg class="button-icon"><use href="#icon-drive"/></svg>Google Drive Auto Backup</button>
+        </div>
+      </div>
+
+      <!-- 3. Workers & Month -->
+      <div class="profile-card">
+        <div class="profile-card-title">
+          <span class="profile-title-group">
+            <span class="profile-title-badge worker"><svg class="button-icon"><use href="#icon-person-add"/></svg></span>
+            <span>Workers &amp; Month</span>
+          </span>
+        </div>
+        <div class="drawer-field">
+          <label for="workerSelect">Select Worker</label>
+          <select id="workerSelect" onchange="switchWorker()"></select>
+        </div>
+        <div class="profile-btn-row" style="margin-bottom: 12px;">
+          <button class="d-btn bg-add profile-labeled-btn" type="button" onclick="addWorker()" title="Add worker" aria-label="Add worker"><svg class="button-icon"><use href="#icon-person-add"/></svg>Add</button>
+          <button class="d-btn bg-edit profile-labeled-btn" type="button" onclick="editWorker()" title="Edit worker" aria-label="Edit worker"><svg class="button-icon"><use href="#icon-edit"/></svg>Edit</button>
+          <button class="d-btn bg-del profile-labeled-btn" type="button" onclick="deleteWorker()" title="Delete worker" aria-label="Delete worker"><svg class="button-icon"><use href="#icon-delete"/></svg>Delete</button>
+        </div>
+        <div class="drawer-field">
+          <label for="monthInput">Month</label>
+          <input type="month" id="monthInput" onchange="switchMonth()">
+        </div>
+        <div class="drawer-row-2" style="gap: 10px;">
+          <div class="drawer-field" style="margin-bottom:0;">
+            <label for="rateInput">Rate / Day (₹)</label>
+            <input type="number" id="rateInput" placeholder="0" oninput="calc()">
+          </div>
+          <div class="drawer-field" style="margin-bottom:0;">
+            <label for="otRateInput">OT Rate / Hr (₹)</label>
+            <input type="number" id="otRateInput" placeholder="Auto (÷8)" oninput="calc()">
+          </div>
+        </div>
+      </div>
+
+      <!-- 4. Local Backup, Restore & Reset -->
+      <div class="profile-card">
+        <div class="profile-card-title">
+          <span class="profile-title-group">
+            <span class="profile-title-badge backup"><svg class="button-icon"><use href="#icon-download"/></svg></span>
+            <span>Local Backup, Restore &amp; Reset</span>
+          </span>
+          <span class="save-badge" id="saveStatus">✓ Auto-saved</span>
+        </div>
+        <div class="profile-status-note" id="retentionStatus">Last 3 months of data are kept on this device.</div>
+        <div class="profile-btn-row">
+          <button class="profile-tile-btn backup" type="button" onclick="exportBackup()" title="Download backup" aria-label="Download backup">
+            <span class="profile-tile-icon"><svg class="button-icon"><use href="#icon-download"/></svg></span>
+            <span>Backup</span>
+          </button>
+          <button class="profile-tile-btn restore" type="button" onclick="document.getElementById('importFile').click()" title="Restore from backup" aria-label="Restore from backup">
+            <span class="profile-tile-icon"><svg class="button-icon"><use href="#icon-upload"/></svg></span>
+            <span>Restore</span>
+          </button>
+          <button class="profile-tile-btn reset" type="button" onclick="resetCurrentMonth()" title="Clear this month's data" aria-label="Clear this month's data">
+            <span class="profile-tile-icon"><svg class="button-icon"><use href="#icon-broom"/></svg></span>
+            <span>Reset</span>
+          </button>
+        </div>
+        <input type="file" id="importFile" accept=".json" style="display:none" onchange="importBackup(event)">
+      </div>
+
+      <!-- 5. Social Media, GitHub & Share -->
+      <div class="profile-card">
+        <div class="profile-card-title">
+          <span class="profile-title-group">
+            <span class="profile-title-badge social"><svg class="button-icon"><use href="#icon-share"/></svg></span>
+            <span>Social Media, GitHub &amp; Share</span>
+          </span>
+        </div>
+        <div class="profile-social-grid">
+          <a class="profile-social-btn" href="https://Kgshanker.page.link/1Crm" target="_blank" rel="noopener noreferrer" title="Instagram" aria-label="Instagram">
+            <span class="profile-social-icon insta"><svg class="button-icon"><use href="#icon-instagram"/></svg></span>
+            <span>Instagram</span>
+          </a>
+          <a class="profile-social-btn" href="https://yt.openinapp.co/exl2r" target="_blank" rel="noopener noreferrer" title="YouTube" aria-label="YouTube">
+            <span class="profile-social-icon yt"><svg class="button-icon"><use href="#icon-youtube"/></svg></span>
+            <span>YouTube</span>
+          </a>
+          <a class="profile-social-btn" href="https://github.com/kgshankar527/Vp-Attendance-Card-" target="_blank" rel="noopener noreferrer" title="GitHub Repository" aria-label="GitHub Repository">
+            <span class="profile-social-icon github"><svg class="button-icon"><use href="#icon-code"/></svg></span>
+            <span>GitHub</span>
+          </a>
+          <button class="profile-social-btn" type="button" onclick="shareApp()" title="Share this app" aria-label="Share this app">
+            <span class="profile-social-icon share"><svg class="button-icon"><use href="#icon-share"/></svg></span>
+            <span>Share</span>
+          </button>
+          <button class="profile-social-btn" id="installAppBtn" type="button" onclick="installApp()" title="Install app" aria-label="Install app">
+            <span class="profile-social-icon install"><svg class="button-icon"><use href="#icon-install"/></svg></span>
+            <span>Install</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- 6. Logout -->
+      <div class="profile-logout-bar">
+        <button class="d-btn profile-logout-btn" id="cloudSignOutBtn" type="button" onclick="window.attendanceCloud?.signOut()" title="Log out" aria-label="Log out" hidden><svg class="button-icon"><use href="#icon-signout"/></svg><span>Log Out</span></button>
+      </div>
+      <div class="profile-footer-note">Kgshankar Attendance Card • Self-Attendance Pro</div>
+    </div>
+  </div>
+</section>
+
+<div class="pdf-modal no-print" id="pdfOptionsDialog" role="dialog" aria-modal="true" aria-labelledby="pdfModalTitle" onclick="if(event.target===this) closePdfModal()">
+  <div class="pdf-modal-card">
+    <div class="pdf-modal-head">
+      <div class="pdf-modal-title" id="pdfModalTitle">🖨️ Print / PDF</div>
+      <button class="drawer-close" type="button" onclick="closePdfModal()" title="Close" aria-label="Close">✕</button>
+    </div>
+    <div class="pdf-modal-body">
+      <p class="pdf-modal-sub" id="pdfModalSub">Download the current attendance card as a crisp A4 PDF or print directly.</p>
+      <button class="pdf-action-btn primary" id="pdfDownloadBtn" type="button" onclick="downloadCurrentPdf()"><svg class="button-icon"><use href="#icon-download"/></svg><span>Download PDF (A4)</span></button>
+      <button class="pdf-action-btn secondary" id="pdfDirectPrintBtn" type="button" onclick="directPrintPage()"><svg class="button-icon"><use href="#icon-printer"/></svg><span>Print Directly</span></button>
+      <div class="pdf-modal-status" id="pdfModalStatus" role="status" hidden></div>
+    </div>
+  </div>
+</div>
+
+<dialog class="cloud-conflict-dialog" id="cloudConflictDialog" aria-labelledby="cloudConflictTitle">
+  <h2 id="cloudConflictTitle">☁️ Data Conflict</h2>
+  <p class="cloud-conflict-count" id="cloudConflictCount"></p>
+  <div class="cloud-conflict-list" id="cloudConflictList"></div>
+  <button class="cloud-conflict-apply icon-only" id="cloudConflictApplyBtn" type="button" title="Apply selected changes" aria-label="Apply selected changes"><svg class="button-icon"><use href="#icon-check"/></svg></button>
+</dialog>
+
+<script src="./app-state.js"></script>
+<script>
+const STORAGE_KEY = 'vp_attendance_v5';
+const { isValidAttendanceState, pruneOldRecords } = globalThis.AttendanceAppState;
+
+function updateRetentionBanner(pruned = 0) {
+  const el = document.getElementById('retentionStatus');
+  if (!el) return;
+  const activeCount = Object.keys(appState.records || {}).length;
+  el.innerText = pruned > 0
+    ? `3-month data retained (${pruned} old records removed, active: ${activeCount}).`
+    : `Data is retained for 3 months (active records: ${activeCount}).`;
+}
+
+function createDefaultState() {
+  return {
+    company: {
+      name: '',
+      addr: '',
+      authSign: '',
+      workerSignLabel: 'Worker Signature',
+      authSignLabel: 'Authorized Signature'
+    },
+    workers: [
+      { id: 'w1', name: '', card: '', address: '' }
+    ],
+    selectedWorkerId: 'w1',
+    selectedMonth: new Date().toISOString().slice(0, 7),
+    sectionHidden: false,
+    calcHidden: false,
+    records: {}
+  };
+}
+
+let appState = createDefaultState();
+
+function loadState() {
+  const raw = localStorage.getItem(STORAGE_KEY);
+  let pruned = 0;
+  if (raw) {
+    try {
+      const parsed = JSON.parse(raw);
+      if (!isValidAttendanceState(parsed)) {
+        throw new Error('Saved attendance data has an invalid format.');
+      }
+      appState = { ...appState, ...parsed };
+      if (!appState.company) {
+        appState.company = { name: '', addr: '', authSign: '', workerSignLabel: 'Worker Signature', authSignLabel: 'Authorized Signature' };
+      }
+      if (!appState.workers || appState.workers.length === 0) {
+        appState.workers = [{ id: 'w1', name: '', card: '', address: '' }];
+        appState.selectedWorkerId = 'w1';
+      }
+      pruned = pruneOldRecords(appState);
+    } catch (e) {
+      console.error('Error loading saved data', e);
+    }
+  }
+  updateRetentionBanner(pruned);
+}
+
+function persistState({ skipCloudSync = false } = {}) {
+  const pruned = pruneOldRecords(appState);
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
+  updateRetentionBanner(pruned);
+  const badge = document.getElementById('saveStatus');
+  if (badge) {
+    const now = new Date().toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit' });
+    badge.innerText = `✓ Auto-saved (${now})`;
+  }
+  if (!skipCloudSync) {
+    window.dispatchEvent(new CustomEvent('attendance-state-changed', {
+      detail: JSON.parse(JSON.stringify(appState))
+    }));
+  }
+}
+
+window.getAttendanceState = () => JSON.parse(JSON.stringify(appState));
+window.addEventListener('attendance-cloud-restore', (event) => {
+  const incoming = event.detail;
+  if (incoming && JSON.stringify(incoming) === JSON.stringify(appState)) return;
+  appState = incoming && Array.isArray(incoming.workers)
+    ? { ...createDefaultState(), ...incoming }
+    : createDefaultState();
+  if (!appState.company) appState.company = createDefaultState().company;
+  if (!appState.workers.length) {
+    appState.workers = createDefaultState().workers;
+    appState.selectedWorkerId = 'w1';
+  }
+  pruneOldRecords(appState);
+  persistState({ skipCloudSync: true });
+  renderCompany();
+  renderWorkerDropdown();
+  applyHideSectionVisibility();
+  applyCalcVisibility();
+  loadCurrentRecord();
+  if (document.getElementById('reportView').style.display === 'flex') {
+    renderMonthlyReport(appState.selectedMonth);
+  }
+});
+
+/* ==================== MAIN SCREEN WORKER ARROWS ==================== */
+function updateQuickWorkerLabel() {
+  const pill = document.getElementById('quickWorkerLabel');
+  if (!pill) return;
+  const idx = appState.workers.findIndex(w => w.id === appState.selectedWorkerId);
+  const w = idx >= 0 ? appState.workers[idx] : appState.workers[0];
+  const pos = idx >= 0 ? `${idx + 1}/${appState.workers.length}` : `1/1`;
+  const wName = w && w.name ? w.name : `Worker ${(idx >= 0 ? idx : 0) + 1}`;
+  const wCard = w && w.card ? ` • ID:${w.card}` : '';
+  pill.innerText = `${pos} — ${wName}${wCard}`;
+}
+
+function stepWorker(delta) {
+  if (!appState.workers || appState.workers.length <= 1) return;
+  const curIdx = appState.workers.findIndex(w => w.id === appState.selectedWorkerId);
+  const startIdx = curIdx >= 0 ? curIdx : 0;
+  const nextIdx = (startIdx + delta + appState.workers.length) % appState.workers.length;
+  appState.selectedWorkerId = appState.workers[nextIdx].id;
+  renderWorkerDropdown();
+  loadCurrentRecord();
+  persistState();
+}
+
+/* ==================== SIDE DRAWER ==================== */
+function openDrawer() {
+  document.getElementById('sideDrawer').classList.add('open');
+  document.getElementById('drawerBackdrop').classList.add('open');
+}
+
+function closeDrawer() {
+  document.getElementById('sideDrawer').classList.remove('open');
+  document.getElementById('drawerBackdrop').classList.remove('open');
+}
+
+/* ==================== PROFILE SETTINGS SCREEN ==================== */
+function openProfileSettings() {
+  closeDrawer();
+  updateProfileIdentity();
+  document.getElementById('profileSettingsView').classList.add('open');
+}
+
+function closeProfileSettings() {
+  document.getElementById('profileSettingsView').classList.remove('open');
+}
+
+const PROFILE_PHOTO_KEY = 'self_attendance_profile_photo';
+
+function getStoredProfilePhoto() {
+  try {
+    const val = localStorage.getItem(PROFILE_PHOTO_KEY);
+    return val && val.startsWith('data:image/') ? val : null;
+  } catch (err) {
+    return null;
+  }
+}
+
+function setProfilePhotoStatus(message, isOk = false) {
+  const el = document.getElementById('profilePhotoStatus');
+  if (!el) return;
+  if (!message) {
+    el.hidden = true;
+    el.textContent = '';
+    el.classList.remove('ok');
+    return;
+  }
+  el.textContent = message;
+  el.classList.toggle('ok', isOk);
+  el.hidden = false;
+}
+
+function triggerProfilePhotoPicker() {
+  const input = document.getElementById('profilePhotoInput');
+  if (input) {
+    input.value = '';
+    input.click();
+  }
+}
+
+function compressProfilePhoto(file) {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onerror = () => reject(new Error('Could not read the photo file.'));
+    reader.onload = () => {
+      const img = new Image();
+      img.onerror = () => reject(new Error('This is not a valid image file.'));
+      img.onload = () => {
+        const size = 256;
+        const canvas = document.createElement('canvas');
+        canvas.width = size;
+        canvas.height = size;
+        const ctx = canvas.getContext('2d');
+        const minSide = Math.min(img.naturalWidth || img.width, img.naturalHeight || img.height);
+        const sx = ((img.naturalWidth || img.width) - minSide) / 2;
+        const sy = ((img.naturalHeight || img.height) - minSide) / 2;
+        ctx.fillStyle = '#ffffff';
+        ctx.fillRect(0, 0, size, size);
+        ctx.drawImage(img, sx, sy, minSide, minSide, 0, 0, size, size);
+        resolve(canvas.toDataURL('image/jpeg', 0.82));
+      };
+      img.src = reader.result;
+    };
+    reader.readAsDataURL(file);
+  });
+}
+
+async function handleProfilePhotoChange(event) {
+  const file = event.target?.files?.[0];
+  if (!file) return;
+  if (!file.type || !file.type.startsWith('image/')) {
+    setProfilePhotoStatus('Please choose a valid image file (JPG/PNG).');
+    return;
+  }
+  try {
+    const dataUrl = await compressProfilePhoto(file);
+    localStorage.setItem(PROFILE_PHOTO_KEY, dataUrl);
+    updateProfileIdentity();
+    setProfilePhotoStatus('✓ Profile photo saved.', true);
+    setTimeout(() => setProfilePhotoStatus(''), 2500);
+  } catch (err) {
+    console.error('Could not save profile photo:', err);
+    setProfilePhotoStatus(err?.message || 'Could not save photo. Please choose a smaller file.');
+  }
+}
+
+function removeProfilePhoto() {
+  try {
+    localStorage.removeItem(PROFILE_PHOTO_KEY);
+  } catch (err) {
+    console.error('Could not remove profile photo:', err);
+  }
+  updateProfileIdentity();
+  setProfilePhotoStatus('Profile photo removed.', true);
+  setTimeout(() => setProfilePhotoStatus(''), 2000);
+}
+
+function updateProfileIdentity() {
+  const user = window.attendanceCloudUser;
+  const customPhoto = getStoredProfilePhoto();
+  const displayPhoto = customPhoto || (user && user.photoURL ? user.photoURL : null);
+  const nameEl = document.getElementById('profileDisplayName');
+  const emailEl = document.getElementById('profileEmail');
+  const avatarEl = document.getElementById('profileAvatar');
+  const headBtn = document.getElementById('openProfileBtn');
+  const pickLabel = document.getElementById('profilePhotoPickLabel');
+  const removeBtn = document.getElementById('profilePhotoRemoveBtn');
+
+  if (pickLabel) pickLabel.textContent = customPhoto ? 'Change Photo' : 'Add Photo';
+  if (removeBtn) removeBtn.hidden = !customPhoto;
+
+  if (user) {
+    if (nameEl) nameEl.textContent = user.displayName || (user.email ? user.email.split('@')[0] : 'Google Account');
+    if (emailEl) emailEl.textContent = user.email || 'Cloud sync is active';
+    if (headBtn) headBtn.classList.add('is-signed-in');
+  } else {
+    if (nameEl) nameEl.textContent = 'Local Profile';
+    if (emailEl) emailEl.textContent = 'Data is saved on this device';
+    if (headBtn) headBtn.classList.remove('is-signed-in');
+  }
+
+  if (avatarEl) {
+    avatarEl.style.fontSize = '';
+    avatarEl.style.fontWeight = '';
+    if (displayPhoto) {
+      const img = document.createElement('img');
+      img.src = displayPhoto;
+      img.alt = (user && user.displayName) || 'Profile photo';
+      img.referrerPolicy = 'no-referrer';
+      avatarEl.replaceChildren(img);
+    } else if (user) {
+      const initial = (user.displayName || user.email || 'U').trim().charAt(0).toUpperCase();
+      avatarEl.textContent = initial;
+      avatarEl.style.fontSize = '24px';
+      avatarEl.style.fontWeight = '700';
+    } else {
+      avatarEl.innerHTML = '<svg class="button-icon"><use href="#icon-user"/></svg>';
+    }
+  }
+
+  if (headBtn) {
+    if (displayPhoto) {
+      const img = document.createElement('img');
+      img.src = displayPhoto;
+      img.alt = 'Profile';
+      img.className = 'profile-head-img';
+      img.referrerPolicy = 'no-referrer';
+      headBtn.replaceChildren(img);
+    } else {
+      headBtn.innerHTML = '<svg class="button-icon"><use href="#icon-user"/></svg>';
+    }
+  }
+}
+
+document.addEventListener('keydown', (event) => {
+  if (event.key === 'Escape') {
+    closePdfModal();
+    closeProfileSettings();
+    closeDrawer();
+  }
+});
+
+(function observeCloudIdentity() {
+  updateProfileIdentity();
+  const statusEl = document.getElementById('cloudAccountStatus');
+  const signOutBtn = document.getElementById('cloudSignOutBtn');
+  const observer = new MutationObserver(() => updateProfileIdentity());
+  if (statusEl) observer.observe(statusEl, { childList: true, characterData: true, subtree: true });
+  if (signOutBtn) observer.observe(signOutBtn, { attributes: true, attributeFilter: ['hidden'] });
+  if (window.attendanceCloudReady && typeof window.attendanceCloudReady.then === 'function') {
+    window.attendanceCloudReady.then(() => updateProfileIdentity()).catch(() => {});
+  }
+})();
+
+async function shareApp() {
+  const shareData = {
+    title: 'Self-Attendance Pro',
+    text: 'Self-Attendance Pro attendance app',
+    url: window.location.href
+  };
+
+  if (navigator.share) {
+    try {
+      await navigator.share(shareData);
+      return;
+    } catch (error) {
+      if (error?.name === 'AbortError') return;
+      console.error('Native app sharing failed:', error);
+    }
+  }
+
+  try {
+    await navigator.clipboard.writeText(shareData.url);
+    alert('App link copied! You can now share it on WhatsApp.');
+  } catch (error) {
+    console.error('Could not copy the app link:', error);
+    window.prompt('Copy this app link to share:', shareData.url);
+  }
+}
+
+let deferredInstallPrompt = null;
+
+function setupPwaInstall() {
+  const installButton = document.getElementById('installAppBtn');
+  const isInstalled = window.matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
+  installButton.hidden = isInstalled;
+
+  window.addEventListener('beforeinstallprompt', (event) => {
+    event.preventDefault();
+    deferredInstallPrompt = event;
+    installButton.hidden = false;
+  });
+
+  window.addEventListener('appinstalled', () => {
+    deferredInstallPrompt = null;
+    installButton.hidden = true;
+  });
+}
+
+async function installApp() {
+  if (deferredInstallPrompt) {
+    const installPrompt = deferredInstallPrompt;
+    deferredInstallPrompt = null;
+    try {
+      await installPrompt.prompt();
+      const choice = await installPrompt.userChoice;
+      if (choice.outcome === 'accepted') {
+        document.getElementById('installAppBtn').hidden = true;
+      }
+    } catch (error) {
+      console.error('App installation prompt failed:', error);
+      alert('Install prompt could not be opened. Please choose “Install app” from your browser menu.');
+    }
+    return;
+  }
+
+  const isAppleMobile = /iPad|iPhone|iPod/.test(navigator.userAgent) ||
+    (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+  if (isAppleMobile) {
+    alert('In Safari, tap the Share button and then choose “Add to Home Screen”.');
+    return;
+  }
+  alert('Open the browser menu (⋮) and choose “Install app” or “Add to Home Screen”.');
+}
+
+/* ==================== HIDE SECTION & CALC TOGGLES ==================== */
+function toggleHideSection() {
+  appState.sectionHidden = !appState.sectionHidden;
+  applyHideSectionVisibility();
+  persistState();
+}
+
+function applyHideSectionVisibility() {
+  const card = document.getElementById('mainCard');
+  const btn = document.getElementById('toggleHideSecBtn');
+  const badge = document.getElementById('hideSecStateBadge');
+  if (appState.sectionHidden) {
+    card.classList.add('hide-details-mode');
+    btn.title = 'Show section';
+    btn.setAttribute('aria-label', 'Show section');
+    btn.querySelector('use').setAttribute('href', '#icon-eye-closed');
+    if (badge) {
+      badge.textContent = 'Hidden';
+      badge.classList.add('is-hidden');
+    }
+  } else {
+    card.classList.remove('hide-details-mode');
+    btn.title = 'Hide section';
+    btn.setAttribute('aria-label', 'Hide section');
+    btn.querySelector('use').setAttribute('href', '#icon-eye');
+    if (badge) {
+      badge.textContent = 'On';
+      badge.classList.remove('is-hidden');
+    }
+  }
+}
+
+function toggleCalc() {
+  appState.calcHidden = !appState.calcHidden;
+  applyCalcVisibility();
+  persistState();
+}
+
+function applyCalcVisibility() {
+  const sec = document.getElementById('calcSection');
+  const btn = document.getElementById('toggleCalcBtn');
+  const badge = document.getElementById('calcStateBadge');
+  if (appState.calcHidden) {
+    sec.classList.add('hidden');
+    btn.title = 'Show calculations';
+    btn.setAttribute('aria-label', 'Show calculations');
+    btn.querySelector('use').setAttribute('href', '#icon-eye-closed');
+    if (badge) {
+      badge.textContent = 'Hidden';
+      badge.classList.add('is-hidden');
+    }
+  } else {
+    sec.classList.remove('hidden');
+    btn.title = 'Hide calculations';
+    btn.setAttribute('aria-label', 'Hide calculations');
+    btn.querySelector('use').setAttribute('href', '#icon-eye');
+    if (badge) {
+      badge.textContent = 'On';
+      badge.classList.remove('is-hidden');
+    }
+  }
+}
+
+/* ==================== LOCAL BACKUP & RESTORE ==================== */
+function buildBackupFile() {
+  persistState();
+  const dataStr = JSON.stringify(appState, null, 2);
+  const blob = new Blob([dataStr], { type: 'application/json' });
+  const compSlug = (appState.company.name || 'Attendance').trim().replace(/\s+/g, '_');
+  const dateStr = new Date().toISOString().slice(0, 10);
+  const fileName = `${compSlug}_3M_Backup_${dateStr}.json`;
+  return { blob, fileName };
+}
+
+function triggerBlobDownload(blob, fileName) {
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = fileName;
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+  URL.revokeObjectURL(url);
+}
+
+function exportBackup() {
+  const { blob, fileName } = buildBackupFile();
+  triggerBlobDownload(blob, fileName);
+}
+
+function importBackup(event) {
+  const file = event.target.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = function(e) {
+    try {
+      const imported = JSON.parse(e.target.result);
+      if (isValidAttendanceState(imported)) {
+        if (confirm('Do you want to load data from this backup file? This will update your current data.')) {
+          appState = { ...createDefaultState(), ...imported };
+          pruneOldRecords(appState);
+          persistState();
+          renderCompany();
+          renderWorkerDropdown();
+          applyHideSectionVisibility();
+          applyCalcVisibility();
+          loadCurrentRecord();
+          if (document.getElementById('reportView').style.display === 'flex') {
+            renderMonthlyReport(appState.selectedMonth);
+          }
+          alert('✓ Backup data restored successfully!');
+        }
+      } else {
+        alert('Invalid backup file. Please select a valid .json backup file.');
+      }
+    } catch (err) {
+      alert('Could not read the file. Please select a valid backup file.');
+    }
+    event.target.value = '';
+  };
+  reader.readAsText(file);
+}
+
+/* ==================== WHATSAPP ATTENDANCE PHOTO ==================== */
+function shareAttendancePhotoWhatsApp() {
+  saveCurrentRecord();
+  const w = getCurrentWorker();
+  const compName = appState.company.name || 'Company';
+  const wName = (w && w.name) ? w.name : 'Worker';
+
+  createAttendanceSheetImage().then(async (file) => {
+    if (navigator.share && navigator.canShare && navigator.canShare({ files: [file] })) {
+      try {
+        await navigator.share({
+          title: `${compName} — ${wName} Attendance`,
+          files: [file]
+        });
+        return;
+      } catch (error) {
+        if (error && error.name === 'AbortError') return;
+      }
+    }
+
+    triggerBlobDownload(file, file.name);
+    window.open('https://wa.me/', '_blank', 'noopener,noreferrer');
+  }).catch((error) => {
+    console.error('Could not create attendance photo', error);
+    alert('Could not generate attendance photo. Please try again.');
+  });
+}
+
+function createAttendanceSheetImage() {
+  return new Promise((resolve, reject) => {
+    const canvas = document.createElement('canvas');
+    const width = 900;
+    const rowHeight = 25;
+    const height = 1120;
+    canvas.width = width;
+    canvas.height = height;
+    const ctx = canvas.getContext('2d');
+    if (!ctx) {
+      reject(new Error('Canvas is not supported'));
+      return;
+    }
+
+    const w = getCurrentWorker();
+    const compName = appState.company.name || 'Company';
+    const wName = (w && w.name) ? w.name : 'Worker';
+    const wCard = (w && w.card) ? w.card : '-';
+    const monthText = document.getElementById('dispMonth').innerText || appState.selectedMonth || '-';
+    const statusCells = Array.from(document.querySelectorAll('.st'));
+    const timeCells = Array.from(document.querySelectorAll('.alltime'));
+    const upadCells = Array.from(document.querySelectorAll('.upad'));
+    const signCells = Array.from(document.querySelectorAll('.sign-cell'));
+
+    ctx.fillStyle = '#ffffff';
+    ctx.fillRect(0, 0, width, height);
+    ctx.strokeStyle = '#333333';
+    ctx.lineWidth = 2;
+    ctx.strokeRect(20, 20, width - 40, height - 40);
+
+    ctx.fillStyle = '#1f2937';
+    ctx.textAlign = 'center';
+    ctx.font = 'bold 34px Arial';
+    ctx.fillText(compName, width / 2, 66);
+
+    ctx.textAlign = 'left';
+    ctx.font = '20px Arial';
+    ctx.fillText(`Worker: ${wName}   ID: ${wCard}`, 40, 105);
+    ctx.fillText(`Month: ${monthText}`, 40, 132);
+
+    const tableTop = 155;
+    const columns = [40, 140, 370, 560, 720, 860];
+    const headers = ['Date', 'P/A', 'All Time', 'Advance', 'Sign'];
+
+    ctx.fillStyle = '#2c3e50';
+    ctx.fillRect(columns[0], tableTop, columns[5] - columns[0], 36);
+    ctx.fillStyle = '#ffffff';
+    ctx.font = 'bold 18px Arial';
+    ctx.textAlign = 'center';
+    headers.forEach((header, index) => {
+      ctx.fillText(header, (columns[index] + columns[index + 1]) / 2, tableTop + 24);
+    });
+
+    ctx.font = '16px Arial';
+    ctx.textAlign = 'center';
+    const count = Math.max(statusCells.length, timeCells.length, upadCells.length, signCells.length);
+    for (let i = 0; i < count; i++) {
+      const y = tableTop + 36 + (i * rowHeight);
+      ctx.fillStyle = i % 2 === 0 ? '#ffffff' : '#f4f6f7';
+      ctx.fillRect(columns[0], y, columns[5] - columns[0], rowHeight);
+      ctx.strokeStyle = '#7a8794';
+      ctx.lineWidth = 1;
+      ctx.strokeRect(columns[0], y, columns[5] - columns[0], rowHeight);
+
+      for (let c = 0; c < 5; c++) {
+        ctx.beginPath();
+        ctx.moveTo(columns[c], y);
+        ctx.lineTo(columns[c], y + rowHeight);
+        ctx.stroke();
+      }
+
+      const values = [
+        String(i + 1).padStart(2, '0'),
+        statusCells[i]?.value || '',
+        timeCells[i]?.value || '',
+        upadCells[i]?.value || '',
+        signCells[i]?.value || ''
+      ];
+      ctx.fillStyle = '#111111';
+      values.forEach((value, index) => {
+        ctx.fillText(value, (columns[index] + columns[index + 1]) / 2, y + 18);
+      });
+    }
+
+    const summaryY = tableTop + 36 + (count * rowHeight) + 28;
+    ctx.textAlign = 'left';
+    ctx.fillStyle = '#1f2937';
+    ctx.font = 'bold 18px Arial';
+    const present = document.getElementById('tP').innerText;
+    const half = document.getElementById('tH').innerText;
+    const absent = document.getElementById('tA').innerText;
+    const eff = document.getElementById('tEff').innerText;
+    const gross = document.getElementById('tGross').innerText;
+    const upad = document.getElementById('tUpad').innerText;
+    const net = document.getElementById('tSalary').innerText;
+    ctx.fillText(`P: ${present}    ½: ${half}    A: ${absent}`, 40, summaryY);
+    ctx.fillText(`Eff. Days: ${eff}    Gross: ${gross}`, 40, summaryY + 28);
+    ctx.fillText(`Advance: ${upad}    Net Salary: ${net}`, 40, summaryY + 56);
+
+    canvas.toBlob((blob) => {
+      if (!blob) {
+        reject(new Error('Could not create image'));
+        return;
+      }
+      const safeName = `${compName}_${wName}_${monthText}`.replace(/[^\w.-]+/g, '_');
+      resolve(new File([blob], `${safeName}_attendance.png`, { type: 'image/png' }));
+    }, 'image/png');
+  });
+}
+
+/* ==================== PRINT & REAL A4 PDF DOWNLOAD ==================== */
+let activePdfMode = 'card';
+
+function setPdfModalStatus(message, kind = '') {
+  const el = document.getElementById('pdfModalStatus');
+  if (!el) return;
+  if (!message) {
+    el.hidden = true;
+    el.textContent = '';
+    el.className = 'pdf-modal-status';
+    return;
+  }
+  el.textContent = message;
+  el.className = 'pdf-modal-status' + (kind ? ` ${kind}` : '');
+  el.hidden = false;
+}
+
+function openPdfModal(mode) {
+  closeDrawer();
+  const isReportOpen = document.getElementById('reportView').style.display === 'flex';
+  activePdfMode = mode || (isReportOpen ? 'report' : 'card');
+  const sub = document.getElementById('pdfModalSub');
+  if (sub) {
+    sub.textContent = activePdfMode === 'report'
+      ? 'Download the all-workers monthly salary sheet as an A4 Landscape PDF or print directly.'
+      : 'Download the current attendance card as a clean A4 PDF file or print directly.';
+  }
+  const inIframe = (() => {
+    try { return window.self !== window.top; } catch { return true; }
+  })();
+  setPdfModalStatus(
+    inIframe ? 'Browser print may be blocked in preview — use Download PDF instead.' : ''
+  );
+  document.getElementById('pdfOptionsDialog')?.classList.add('open');
+}
+
+function closePdfModal() {
+  document.getElementById('pdfOptionsDialog')?.classList.remove('open');
+}
+
+function directPrintPage() {
+  closePdfModal();
+  closeDrawer();
+  try {
+    window.print();
+  } catch (err) {
+    console.error('Direct print failed:', err);
+    openPdfModal(activePdfMode);
+    setPdfModalStatus('Print dialog could not open in this browser. Please click "Download PDF".', 'err');
+  }
+}
+
+function buildPdfBlobFromCanvas(canvas, landscape = false) {
+  const jpegDataUrl = canvas.toDataURL('image/jpeg', 0.92);
+  const base64 = jpegDataUrl.split(',')[1];
+  const binary = atob(base64);
+  const imgBytes = new Uint8Array(binary.length);
+  for (let i = 0; i < binary.length; i++) {
+    imgBytes[i] = binary.charCodeAt(i);
+  }
+
+  // A4 dimensions in PDF points (1 pt = 1/72 inch)
+  const pageW = landscape ? 841.89 : 595.28;
+  const pageH = landscape ? 595.28 : 841.89;
+  const margin = 18;
+  const maxW = pageW - margin * 2;
+  const maxH = pageH - margin * 2;
+  const scale = Math.min(maxW / canvas.width, maxH / canvas.height);
+  const drawW = canvas.width * scale;
+  const drawH = canvas.height * scale;
+  const x = (pageW - drawW) / 2;
+  const y = pageH - margin - drawH;
+
+  const encoder = new TextEncoder();
+  const chunks = [];
+  const offsets = [0];
+  let byteLen = 0;
+
+  const pushBytes = (bytes) => {
+    chunks.push(bytes);
+    byteLen += bytes.length;
+  };
+  const pushStr = (str) => pushBytes(encoder.encode(str));
+  const addObj = (id, bodyParts) => {
+    offsets[id] = byteLen;
+    pushStr(`${id} 0 obj\n`);
+    bodyParts.forEach((part) => {
+      if (typeof part === 'string') pushStr(part);
+      else pushBytes(part);
+    });
+    pushStr('\nendobj\n');
+  };
+
+  pushStr('%PDF-1.4\n%\xE2\xE3\xCF\xD3\n');
+  addObj(1, ['<< /Type /Catalog /Pages 2 0 R >>']);
+  addObj(2, ['<< /Type /Pages /Kids [3 0 R] /Count 1 >>']);
+  addObj(3, [
+    `<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ${pageW.toFixed(2)} ${pageH.toFixed(2)}] ` +
+    `/Resources << /XObject << /Im0 4 0 R >> >> /Contents 5 0 R >>`
+  ]);
+  addObj(4, [
+    `<< /Type /XObject /Subtype /Image /Width ${canvas.width} /Height ${canvas.height} ` +
+    `/ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ${imgBytes.length} >>\nstream\n`,
+    imgBytes,
+    '\nendstream'
+  ]);
+  const contentStream = `q\n${drawW.toFixed(2)} 0 0 ${drawH.toFixed(2)} ${x.toFixed(2)} ${y.toFixed(2)} cm\n/Im0 Do\nQ\n`;
+  addObj(5, [
+    `<< /Length ${contentStream.length} >>\nstream\n${contentStream}endstream`
+  ]);
+
+  const xrefOffset = byteLen;
+  pushStr(`xref\n0 ${offsets.length}\n`);
+  pushStr('0000000000 65535 f \n');
+  for (let i = 1; i < offsets.length; i++) {
+    pushStr(`${String(offsets[i]).padStart(10, '0')} 00000 n \n`);
+  }
+  pushStr(`trailer\n<< /Size ${offsets.length} /Root 1 0 R >>\nstartxref\n${xrefOffset}\n%%EOF`);
+  return new Blob(chunks, { type: 'application/pdf' });
+}
+
+function fitCanvasText(ctx, text, maxWidth) {
+  const s = String(text ?? '');
+  if (!s) return '';
+  if (ctx.measureText(s).width <= maxWidth) return s;
+  let out = s;
+  while (out.length > 1 && ctx.measureText(out + '…').width > maxWidth) {
+    out = out.slice(0, -1);
+  }
+  return out + '…';
+}
+
+function renderAttendanceCardCanvas() {
+  const W = 1240;
+  const H = 1754;
+  const canvas = document.createElement('canvas');
+  canvas.width = W;
+  canvas.height = H;
+  const ctx = canvas.getContext('2d');
+  if (!ctx) throw new Error('Canvas is not supported');
+
+  ctx.fillStyle = '#ffffff';
+  ctx.fillRect(0, 0, W, H);
+  ctx.strokeStyle = '#0f172a';
+  ctx.lineWidth = 3;
+  ctx.strokeRect(32, 32, W - 64, H - 64);
+
+  const w = getCurrentWorker();
+  const compName = (appState.company.name || 'Kgshankar Attendance Card').toUpperCase();
+  const compAddr = appState.company.addr || '';
+  const wName = (w && w.name) ? w.name : '-';
+  const wCard = (w && w.card) ? w.card : '-';
+  const wAddr = (w && w.address) ? w.address : '-';
+  const monthText = document.getElementById('dispMonth')?.innerText || appState.selectedMonth || '-';
+
+  // Header
+  ctx.fillStyle = '#0f172a';
+  ctx.fillRect(32, 32, W - 64, 118);
+  ctx.fillStyle = '#b03060';
+  ctx.fillRect(32, 144, W - 64, 6);
+  ctx.fillStyle = '#f8fafc';
+  ctx.textAlign = 'center';
+  ctx.font = 'bold 42px Arial, sans-serif';
+  ctx.fillText(fitCanvasText(ctx, compName, W - 120), W / 2, 92);
+  if (compAddr) {
+    ctx.fillStyle = '#cbd5e1';
+    ctx.font = '22px Arial, sans-serif';
+    ctx.fillText(fitCanvasText(ctx, compAddr, W - 140), W / 2, 128);
+  }
+
+  // Worker Info Grid
+  const infoX = 56, infoY = 174, infoW = W - 112, infoH = 92;
+  ctx.fillStyle = '#f8fafc';
+  ctx.fillRect(infoX, infoY, infoW, infoH);
+  ctx.strokeStyle = '#64748b';
+  ctx.lineWidth = 1.5;
+  ctx.strokeRect(infoX, infoY, infoW, infoH);
+  ctx.beginPath();
+  ctx.moveTo(infoX, infoY + infoH / 2);
+  ctx.lineTo(infoX + infoW, infoY + infoH / 2);
+  ctx.moveTo(infoX + infoW * 0.6, infoY);
+  ctx.lineTo(infoX + infoW * 0.6, infoY + infoH);
+  ctx.stroke();
+
+  ctx.textAlign = 'left';
+  ctx.fillStyle = '#475569';
+  ctx.font = 'bold 19px Arial, sans-serif';
+  const drawInfoCell = (label, value, x, y, maxW) => {
+    ctx.fillStyle = '#64748b';
+    ctx.font = 'bold 19px Arial, sans-serif';
+    ctx.fillText(label, x, y);
+    const lw = ctx.measureText(label + ' ').width;
+    ctx.fillStyle = '#0f172a';
+    ctx.font = 'bold 21px Arial, sans-serif';
+    ctx.fillText(fitCanvasText(ctx, value, maxW - lw), x + lw, y);
+  };
+  drawInfoCell('Name:', wName, infoX + 18, infoY + 30, infoW * 0.6 - 32);
+  drawInfoCell('ID:', wCard, infoX + infoW * 0.6 + 18, infoY + 30, infoW * 0.4 - 32);
+  drawInfoCell('Address:', wAddr, infoX + 18, infoY + 74, infoW * 0.6 - 32);
+  drawInfoCell('Month:', monthText, infoX + infoW * 0.6 + 18, infoY + 74, infoW * 0.4 - 32);
+
+  // Attendance Table (1-31)
+  const cols = [56, 176, 406, 626, 896, W - 56];
+  const headers = ['Date', 'P / A', 'All Time', 'Advance (₹)', 'Sign'];
+  const statusCells = Array.from(document.querySelectorAll('.st'));
+  const timeCells = Array.from(document.querySelectorAll('.alltime'));
+  const upadCells = Array.from(document.querySelectorAll('.upad'));
+  const signCells = Array.from(document.querySelectorAll('.sign-cell'));
+  const count = Math.max(statusCells.length, timeCells.length, upadCells.length, signCells.length, 31);
+  const tableTop = 290;
+  const headerH = 44;
+  const rowH = Math.min(34, Math.floor(1060 / count));
+
+  ctx.fillStyle = '#1e293b';
+  ctx.fillRect(cols[0], tableTop, cols[5] - cols[0], headerH);
+  ctx.fillStyle = '#ffffff';
+  ctx.font = 'bold 21px Arial, sans-serif';
+  ctx.textAlign = 'center';
+  headers.forEach((h, i) => {
+    ctx.fillText(h, (cols[i] + cols[i + 1]) / 2, tableTop + 29);
+  });
+
+  for (let i = 0; i < count; i++) {
+    const y = tableTop + headerH + i * rowH;
+    ctx.fillStyle = i % 2 === 0 ? '#ffffff' : '#f1f5f9';
+    ctx.fillRect(cols[0], y, cols[5] - cols[0], rowH);
+    ctx.strokeStyle = '#94a3b8';
+    ctx.lineWidth = 1;
+    ctx.strokeRect(cols[0], y, cols[5] - cols[0], rowH);
+    for (let c = 1; c < 5; c++) {
+      ctx.beginPath();
+      ctx.moveTo(cols[c], y);
+      ctx.lineTo(cols[c], y + rowH);
+      ctx.stroke();
+    }
+    const st = statusCells[i]?.value || '';
+    const values = [
+      String(i + 1).padStart(2, '0'),
+      st,
+      timeCells[i]?.value || '',
+      upadCells[i]?.value || '',
+      signCells[i]?.value || ''
+    ];
+    values.forEach((val, ci) => {
+      if (ci === 0) {
+        ctx.fillStyle = '#334155';
+        ctx.font = 'bold 18px Arial, sans-serif';
+      } else if (ci === 1) {
+        ctx.fillStyle = st === 'P' ? '#15803d' : st === 'A' ? '#dc2626' : st === '½' ? '#b45309' : '#0f172a';
+        ctx.font = 'bold 20px Arial, sans-serif';
+      } else {
+        ctx.fillStyle = '#0f172a';
+        ctx.font = '19px Arial, sans-serif';
+      }
+      ctx.fillText(fitCanvasText(ctx, val, cols[ci + 1] - cols[ci] - 12), (cols[ci] + cols[ci + 1]) / 2, y + rowH * 0.68);
+    });
+  }
+
+  // Summary Totals & Salary Grid
+  const sumY = tableTop + headerH + count * rowH + 26;
+  const boxGap = 12;
+  const boxW = (W - 112 - boxGap * 3) / 4;
+  const boxH = 72;
+  const row1 = [
+    { label: 'Present (P)', val: document.getElementById('tP')?.innerText || '0', color: '#15803d' },
+    { label: 'Half (½)', val: document.getElementById('tH')?.innerText || '0', color: '#b45309' },
+    { label: 'Absent (A)', val: document.getElementById('tA')?.innerText || '0', color: '#dc2626' },
+    { label: 'All Time', val: document.getElementById('tT')?.innerText || '0', color: '#1d4ed8' }
+  ];
+  const row2 = [
+    { label: 'Eff. Days', val: document.getElementById('tEff')?.innerText || '0', color: '#0f172a' },
+    { label: 'Gross Pay', val: document.getElementById('tGross')?.innerText || '₹0', color: '#1d4ed8' },
+    { label: 'Advance (-)', val: document.getElementById('tUpad')?.innerText || '₹0', color: '#dc2626' },
+    { label: 'Net Salary', val: document.getElementById('tSalary')?.innerText || '₹0', color: '#6d28d9' }
+  ];
+
+  [row1, row2].forEach((items, ri) => {
+    const by = sumY + ri * (boxH + 10);
+    items.forEach((item, bi) => {
+      const bx = 56 + bi * (boxW + boxGap);
+      ctx.fillStyle = ri === 1 && bi === 3 ? '#f5f3ff' : '#f8fafc';
+      ctx.fillRect(bx, by, boxW, boxH);
+      ctx.strokeStyle = ri === 1 && bi === 3 ? '#7c3aed' : '#94a3b8';
+      ctx.lineWidth = ri === 1 && bi === 3 ? 2 : 1.2;
+      ctx.strokeRect(bx, by, boxW, boxH);
+      ctx.textAlign = 'center';
+      ctx.fillStyle = '#475569';
+      ctx.font = 'bold 17px Arial, sans-serif';
+      ctx.fillText(item.label, bx + boxW / 2, by + 26);
+      ctx.fillStyle = item.color;
+      ctx.font = 'bold 28px Arial, sans-serif';
+      ctx.fillText(fitCanvasText(ctx, item.val, boxW - 14), bx + boxW / 2, by + 58);
+    });
+  });
+
+  // Signatures
+  const signY = Math.min(H - 125, sumY + 2 * (boxH + 10) + 58);
+  const workerSign = document.getElementById('workerSign')?.innerText?.trim() || '';
+  const workerSignLabel = document.getElementById('workerSignLabel')?.innerText?.trim() || 'Worker Signature';
+  const authSign = document.getElementById('authSign')?.innerText?.trim() || '';
+  const authSignLabel = document.getElementById('authSignLabel')?.innerText?.trim() || 'Authorized Signature';
+
+  const drawSig = (val, label, cx) => {
+    ctx.textAlign = 'center';
+    ctx.fillStyle = '#0f172a';
+    ctx.font = 'italic 26px Georgia, serif';
+    if (val) ctx.fillText(fitCanvasText(ctx, val, 360), cx, signY);
+    ctx.strokeStyle = '#334155';
+    ctx.lineWidth = 1.5;
+    ctx.beginPath();
+    ctx.moveTo(cx - 180, signY + 12);
+    ctx.lineTo(cx + 180, signY + 12);
+    ctx.stroke();
+    ctx.fillStyle = '#475569';
+    ctx.font = 'bold 18px Arial, sans-serif';
+    ctx.fillText(fitCanvasText(ctx, label, 360), cx, signY + 38);
+  };
+  drawSig(workerSign, workerSignLabel, W * 0.28);
+  drawSig(authSign, authSignLabel, W * 0.72);
+
+  return canvas;
+}
+
+function renderMonthlyReportCanvas() {
+  const W = 1754;
+  const H = 1240;
+  const canvas = document.createElement('canvas');
+  canvas.width = W;
+  canvas.height = H;
+  const ctx = canvas.getContext('2d');
+  if (!ctx) throw new Error('Canvas is not supported');
+
+  ctx.fillStyle = '#ffffff';
+  ctx.fillRect(0, 0, W, H);
+  ctx.strokeStyle = '#0f172a';
+  ctx.lineWidth = 3;
+  ctx.strokeRect(28, 28, W - 56, H - 56);
+
+  const compName = (appState.company.name || 'Kgshankar Attendance Card').toUpperCase();
+  const monthStr = document.getElementById('repMonthPicker')?.value || appState.selectedMonth;
+  const monthTitle = document.getElementById('repMonthTitle')?.innerText || monthStr || '-';
+
+  ctx.fillStyle = '#0f172a';
+  ctx.fillRect(28, 28, W - 56, 112);
+  ctx.fillStyle = '#b03060';
+  ctx.fillRect(28, 134, W - 56, 6);
+  ctx.fillStyle = '#f8fafc';
+  ctx.textAlign = 'center';
+  ctx.font = 'bold 38px Arial, sans-serif';
+  ctx.fillText(fitCanvasText(ctx, compName, W - 120), W / 2, 82);
+  ctx.fillStyle = '#cbd5e1';
+  ctx.font = '23px Arial, sans-serif';
+  ctx.fillText(`All Workers Monthly Salary Sheet — ${monthTitle}`, W / 2, 118);
+
+  const headers = ['#', 'Worker Name', 'ID', 'Rate', 'P', '½', 'A', 'Eff.', 'OT', 'Gross', 'Advance', 'Net Salary', 'Sign'];
+  const widths = [52, 260, 120, 100, 74, 74, 74, 92, 88, 152, 152, 174, 242];
+  const xs = [50];
+  widths.forEach((w) => xs.push(xs[xs.length - 1] + w));
+
+  const tableTop = 166;
+  const headerH = 44;
+  ctx.fillStyle = '#1e293b';
+  ctx.fillRect(xs[0], tableTop, xs[xs.length - 1] - xs[0], headerH);
+  ctx.fillStyle = '#ffffff';
+  ctx.font = 'bold 19px Arial, sans-serif';
+  ctx.textAlign = 'center';
+  headers.forEach((h, i) => ctx.fillText(h, (xs[i] + xs[i + 1]) / 2, tableTop + 29));
+
+  const workers = appState.workers || [];
+  const rowH = Math.max(28, Math.min(40, Math.floor(780 / Math.max(workers.length + 1, 1))));
+  let sumP = 0, sumH = 0, sumA = 0, sumEff = 0, sumHours = 0, sumGross = 0, sumUpad = 0, sumNet = 0;
+
+  workers.forEach((w, idx) => {
+    const rec = appState.records[getRecordKey(w.id, monthStr)] || { rate: 0, otRate: '', rows: [] };
+    let p = 0, h = 0, a = 0, hours = 0, upad = 0;
+    if (Array.isArray(rec.rows)) {
+      rec.rows.forEach((r) => {
+        if (r.st === 'P') p++;
+        else if (r.st === '½') h++;
+        else if (r.st === 'A') a++;
+        hours += Number(r.at || 0);
+        upad += Number(r.upad || 0);
+      });
+    }
+    const eff = p + h * 0.5;
+    const rate = Number(rec.rate || 0);
+    const otRate = (rec.otRate !== '' && rec.otRate !== undefined) ? Number(rec.otRate) : (rate / 8);
+    const gross = Math.round(eff * rate + hours * otRate);
+    const net = Math.round(gross - upad);
+    sumP += p; sumH += h; sumA += a; sumEff += eff; sumHours += hours; sumGross += gross; sumUpad += upad; sumNet += net;
+
+    const y = tableTop + headerH + idx * rowH;
+    ctx.fillStyle = idx % 2 === 0 ? '#ffffff' : '#f1f5f9';
+    ctx.fillRect(xs[0], y, xs[xs.length - 1] - xs[0], rowH);
+    ctx.strokeStyle = '#94a3b8';
+    ctx.lineWidth = 1;
+    ctx.strokeRect(xs[0], y, xs[xs.length - 1] - xs[0], rowH);
+    for (let c = 1; c < xs.length - 1; c++) {
+      ctx.beginPath();
+      ctx.moveTo(xs[c], y);
+      ctx.lineTo(xs[c], y + rowH);
+      ctx.stroke();
+    }
+    const vals = [
+      String(idx + 1),
+      w.name || `Worker ${idx + 1}`,
+      w.card || '-',
+      `₹${rate}`,
+      String(p),
+      String(h),
+      String(a),
+      String(eff),
+      String(hours),
+      `₹${gross.toLocaleString('en-IN')}`,
+      `₹${Math.round(upad).toLocaleString('en-IN')}`,
+      `₹${net.toLocaleString('en-IN')}`,
+      rec.workerSign || ''
+    ];
+    vals.forEach((v, ci) => {
+      ctx.fillStyle = ci === 4 ? '#15803d' : ci === 5 ? '#b45309' : (ci === 6 || ci === 10) ? '#dc2626' : ci === 8 ? '#1d4ed8' : ci === 11 ? '#6d28d9' : '#0f172a';
+      ctx.font = (ci === 1 || ci === 4 || ci === 5 || ci === 6 || ci === 7 || ci === 11) ? 'bold 18px Arial, sans-serif' : '17px Arial, sans-serif';
+      ctx.textAlign = ci === 1 ? 'left' : 'center';
+      const tx = ci === 1 ? xs[ci] + 10 : (xs[ci] + xs[ci + 1]) / 2;
+      ctx.fillText(fitCanvasText(ctx, v, widths[ci] - 12), tx, y + rowH * 0.68);
+    });
+  });
+
+  // Grand total row
+  const totY = tableTop + headerH + workers.length * rowH;
+  ctx.fillStyle = '#e2e8f0';
+  ctx.fillRect(xs[0], totY, xs[xs.length - 1] - xs[0], rowH + 6);
+  ctx.strokeStyle = '#334155';
+  ctx.lineWidth = 1.6;
+  ctx.strokeRect(xs[0], totY, xs[xs.length - 1] - xs[0], rowH + 6);
+  ctx.fillStyle = '#0f172a';
+  ctx.font = 'bold 19px Arial, sans-serif';
+  ctx.textAlign = 'right';
+  ctx.fillText('Grand Total:', xs[4] - 12, totY + (rowH + 6) * 0.67);
+  ctx.textAlign = 'center';
+  const totVals = [
+    [4, sumP, '#15803d'], [5, sumH, '#b45309'], [6, sumA, '#dc2626'], [7, sumEff, '#0f172a'],
+    [8, sumHours, '#1d4ed8'], [9, `₹${sumGross.toLocaleString('en-IN')}`, '#0f172a'],
+    [10, `₹${Math.round(sumUpad).toLocaleString('en-IN')}`, '#dc2626'],
+    [11, `₹${sumNet.toLocaleString('en-IN')}`, '#6d28d9']
+  ];
+  totVals.forEach(([ci, val, color]) => {
+    ctx.fillStyle = color;
+    ctx.fillText(fitCanvasText(ctx, String(val), widths[ci] - 10), (xs[ci] + xs[ci + 1]) / 2, totY + (rowH + 6) * 0.67);
+  });
+
+  // Signatures
+  const signY = H - 105;
+  const authSign = document.getElementById('repAuthSign')?.innerText?.trim() || appState.company.authSign || '';
+  const drawSig = (val, label, cx) => {
+    ctx.textAlign = 'center';
+    ctx.fillStyle = '#0f172a';
+    ctx.font = 'italic 26px Georgia, serif';
+    if (val) ctx.fillText(fitCanvasText(ctx, val, 360), cx, signY);
+    ctx.strokeStyle = '#334155';
+    ctx.lineWidth = 1.5;
+    ctx.beginPath();
+    ctx.moveTo(cx - 190, signY + 12);
+    ctx.lineTo(cx + 190, signY + 12);
+    ctx.stroke();
+    ctx.fillStyle = '#475569';
+    ctx.font = 'bold 18px Arial, sans-serif';
+    ctx.fillText(label, cx, signY + 38);
+  };
+  drawSig('', 'Prepared By', W * 0.25);
+  drawSig(authSign, 'Authorized Signature', W * 0.75);
+
+  return canvas;
+}
+
+function downloadCurrentPdf() {
+  const btn = document.getElementById('pdfDownloadBtn');
+  if (btn) btn.disabled = true;
+  setPdfModalStatus('Generating PDF…');
+  try {
+    const isReport = activePdfMode === 'report';
+    const canvas = isReport ? renderMonthlyReportCanvas() : renderAttendanceCardCanvas();
+    const pdfBlob = buildPdfBlobFromCanvas(canvas, isReport);
+    const compSlug = (appState.company.name || 'Attendance').trim().replace(/[^\w.-]+/g, '_');
+    const monthSlug = (isReport ? (document.getElementById('repMonthPicker')?.value || appState.selectedMonth) : appState.selectedMonth) || 'month';
+    const w = getCurrentWorker();
+    const workerSlug = (w && w.name ? w.name : 'worker').trim().replace(/[^\w.-]+/g, '_');
+    const fileName = isReport
+      ? `${compSlug}_Salary_Report_${monthSlug}.pdf`
+      : `${compSlug}_${workerSlug}_${monthSlug}.pdf`;
+    triggerBlobDownload(pdfBlob, fileName);
+    setPdfModalStatus(`✓ ${fileName} downloaded.`, 'ok');
+  } catch (err) {
+    console.error('PDF generation failed:', err);
+    setPdfModalStatus('Could not generate PDF. Please try again.', 'err');
+  } finally {
+    if (btn) btn.disabled = false;
+  }
+}
+
+/* ==================== COMPANY & WATERMARK ==================== */
+function getLogoInitials(name) {
+  if (!name || !name.trim()) return 'LOGO';
+  const words = name.trim().split(/\s+/).filter(Boolean);
+  if (words.length === 1) {
+    return words[0].substring(0, 3).toUpperCase();
+  }
+  return words.slice(0, 3).map(w => w[0]).join('').toUpperCase();
+}
+
+function updateWatermark() {
+  const name = document.getElementById('companyName').innerText.trim();
+  document.getElementById('watermarkLogo').innerText = getLogoInitials(name);
+}
+
+function updateCompany() {
+  updateWatermark();
+  saveCompany();
+}
+
+function saveCompany() {
+  appState.company.name = document.getElementById('companyName').innerText.trim();
+  appState.company.addr = document.getElementById('companyAddr').innerText.trim();
+  appState.company.authSign = document.getElementById('authSign').innerText.trim();
+  appState.company.workerSignLabel = document.getElementById('workerSignLabel').innerText.trim() || 'Worker Signature';
+  appState.company.authSignLabel = document.getElementById('authSignLabel').innerText.trim() || 'Authorized Signature';
+  persistState();
+}
+
+function renderCompany() {
+  document.getElementById('companyName').innerText = appState.company.name || '';
+  document.getElementById('companyAddr').innerText = appState.company.addr || '';
+  document.getElementById('authSign').innerText = appState.company.authSign || '';
+  document.getElementById('workerSignLabel').innerText = appState.company.workerSignLabel || 'Worker Signature';
+  document.getElementById('authSignLabel').innerText = appState.company.authSignLabel || 'Authorized Signature';
+  updateWatermark();
+}
+
+/* ==================== WORKER MANAGEMENT ==================== */
+function renderWorkerDropdown() {
+  const sel = document.getElementById('workerSelect');
+  sel.innerHTML = '';
+  appState.workers.forEach((w, index) => {
+    const opt = document.createElement('option');
+    opt.value = w.id;
+    const displayName = w.name ? w.name : `Worker ${index + 1} (Blank)`;
+    const displayCard = w.card ? ` (ID: ${w.card})` : '';
+    opt.textContent = `${displayName}${displayCard}`;
+    if (w.id === appState.selectedWorkerId) opt.selected = true;
+    sel.appendChild(opt);
+  });
+  updateQuickWorkerLabel();
+}
+
+function getCurrentWorker() {
+  return appState.workers.find(w => w.id === appState.selectedWorkerId) || appState.workers[0];
+}
+
+function getRecordKey(workerId = appState.selectedWorkerId, month = appState.selectedMonth) {
+  return `${workerId}_${month}`;
+}
+
+function addWorker() {
+  const name = prompt('Enter Worker Name:', '');
+  if (name === null) return;
+  const card = prompt('Enter Card No. / ID:', '');
+  if (card === null) return;
+  const address = prompt('Enter Worker Address:', '');
+  if (address === null) return;
+
+  const newId = 'w_' + Date.now();
+  appState.workers.push({
+    id: newId,
+    name: name.trim(),
+    card: card.trim(),
+    address: address.trim()
+  });
+  appState.selectedWorkerId = newId;
+  renderWorkerDropdown();
+  loadCurrentRecord();
+  persistState();
+}
+
+function editWorker() {
+  const w = getCurrentWorker();
+  if (!w) return;
+  const name = prompt('Edit Worker Name:', w.name || '');
+  if (name === null) return;
+  const card = prompt('Edit Card No. / ID:', w.card || '');
+  if (card === null) return;
+  const address = prompt('Edit Worker Address:', w.address || '');
+  if (address === null) return;
+
+  w.name = name.trim();
+  w.card = card.trim();
+  w.address = address.trim();
+  renderWorkerDropdown();
+  updateHeaderInfo();
+  persistState();
+}
+
+function deleteWorker() {
+  if (appState.workers.length <= 1) {
+    alert('At least one worker is required. You can update the details using the Edit button.');
+    return;
+  }
+  const w = getCurrentWorker();
+  if (confirm('Are you sure you want to delete this worker’s record?')) {
+    appState.workers = appState.workers.filter(item => item.id !== w.id);
+    appState.selectedWorkerId = appState.workers[0].id;
+    renderWorkerDropdown();
+    loadCurrentRecord();
+    persistState();
+  }
+}
+
+function switchWorker() {
+  appState.selectedWorkerId = document.getElementById('workerSelect').value;
+  updateQuickWorkerLabel();
+  loadCurrentRecord();
+  persistState();
+}
+
+function switchMonth() {
+  appState.selectedMonth = document.getElementById('monthInput').value;
+  loadCurrentRecord();
+  persistState();
+}
+
+function updateHeaderInfo() {
+  updateQuickWorkerLabel();
+  const w = getCurrentWorker();
+  const nameEl = document.getElementById('dispName');
+  const cardEl = document.getElementById('dispCard');
+  const addrEl = document.getElementById('dispAddr');
+
+  nameEl.innerText = w && w.name ? w.name : '____________';
+  nameEl.title = w && w.name ? w.name : '';
+
+  cardEl.innerText = w && w.card ? w.card : '______';
+  cardEl.title = w && w.card ? w.card : '';
+
+  addrEl.innerText = w && w.address ? w.address : '____________';
+  addrEl.title = w && w.address ? w.address : '';
+
+  const m = appState.selectedMonth;
+  if (m) {
+    const dt = new Date(m + '-02');
+    document.getElementById('dispMonth').innerText = dt.toLocaleString('en-IN', { month: 'short', year: 'numeric' });
+  } else {
+    document.getElementById('dispMonth').innerText = '-';
+  }
+}
+
+/* ==================== ATTENDANCE TABLE & CALCULATIONS ==================== */
+function buildRows(daysInMonth) {
+  const tbody = document.getElementById('rows');
+  tbody.innerHTML = '';
+  for (let d = 1; d <= daysInMonth; d++) {
+    const tr = document.createElement('tr');
+    tr.innerHTML = `
+      <td>${String(d).padStart(2, '0')}</td>
+      <td>
+        <select class="st" onchange="calc()">
+          <option value=""></option>
+          <option value="P">P</option>
+          <option value="A">A</option>
+          <option value="½">½</option>
+        </select>
+      </td>
+      <td><input class="num-input alltime" type="number" step="0.5" placeholder="-" oninput="calc()"></td>
+      <td><input class="num-input upad" type="number" step="1" placeholder="-" oninput="calc()"></td>
+      <td><input class="num-input sign-cell" type="text" oninput="saveCurrentRecord()"></td>
+    `;
+    tbody.appendChild(tr);
+  }
+}
+
+function loadCurrentRecord() {
+  document.getElementById('monthInput').value = appState.selectedMonth;
+  updateHeaderInfo();
+
+  let daysInMonth = 31;
+  if (appState.selectedMonth) {
+    const [year, month] = appState.selectedMonth.split('-').map(Number);
+    daysInMonth = new Date(year, month, 0).getDate();
+  }
+
+  buildRows(daysInMonth);
+
+  const key = getRecordKey();
+  const rec = appState.records[key] || { rate: '', otRate: '', workerSign: '', rows: [] };
+
+  document.getElementById('rateInput').value = rec.rate !== undefined ? rec.rate : '';
+  document.getElementById('otRateInput').value = rec.otRate !== undefined ? rec.otRate : '';
+  document.getElementById('workerSign').innerText = rec.workerSign || '';
+
+  const sts = document.querySelectorAll('.st');
+  const alltimes = document.querySelectorAll('.alltime');
+  const upads = document.querySelectorAll('.upad');
+  const signs = document.querySelectorAll('.sign-cell');
+
+  if (rec.rows && rec.rows.length > 0) {
+    rec.rows.forEach((r, idx) => {
+      if (sts[idx]) sts[idx].value = r.st || '';
+      if (alltimes[idx]) alltimes[idx].value = r.at || '';
+      if (upads[idx]) upads[idx].value = r.upad || '';
+      if (signs[idx]) signs[idx].value = r.sign || '';
+    });
+  }
+
+  calc(false);
+}
+
+function saveCurrentRecord() {
+  const key = getRecordKey();
+  const sts = Array.from(document.querySelectorAll('.st'));
+  const alltimes = Array.from(document.querySelectorAll('.alltime'));
+  const upads = Array.from(document.querySelectorAll('.upad'));
+  const signs = Array.from(document.querySelectorAll('.sign-cell'));
+
+  const rowsData = sts.map((s, idx) => ({
+    st: s.value,
+    at: alltimes[idx] ? alltimes[idx].value : '',
+    upad: upads[idx] ? upads[idx].value : '',
+    sign: signs[idx] ? signs[idx].value : ''
+  }));
+
+  appState.records[key] = {
+    rate: document.getElementById('rateInput').value,
+    otRate: document.getElementById('otRateInput').value,
+    workerSign: document.getElementById('workerSign').innerText.trim(),
+    rows: rowsData
+  };
+
+  persistState();
+}
+
+function calc(shouldSave = true) {
+  let p = 0, h = 0, a = 0, totalHours = 0, totalUpad = 0;
+
+  document.querySelectorAll('.st').forEach(s => {
+    if (s.value === 'P') p++;
+    else if (s.value === '½') h++;
+    else if (s.value === 'A') a++;
+
+    s.style.color = s.value === 'P' ? '#177a2e' : s.value === 'A' ? '#c00' : s.value === '½' ? '#8a6d00' : '#000';
+  });
+
+  document.querySelectorAll('.alltime').forEach(i => {
+    totalHours += Number(i.value || 0);
+  });
+
+  document.querySelectorAll('.upad').forEach(u => {
+    totalUpad += Number(u.value || 0);
+  });
+
+  const effDays = p + (h * 0.5);
+  const dayRate = Number(document.getElementById('rateInput').value || 0);
+  const customOtRate = document.getElementById('otRateInput').value;
+  const otRate = customOtRate !== '' ? Number(customOtRate) : (dayRate / 8);
+
+  const grossSalary = (effDays * dayRate) + (totalHours * otRate);
+  const netSalary = grossSalary - totalUpad;
+
+  document.getElementById('tP').innerText = p;
+  document.getElementById('tH').innerText = h;
+  document.getElementById('tA').innerText = a;
+  document.getElementById('tT').innerText = totalHours;
+  document.getElementById('tEff').innerText = effDays;
+  document.getElementById('tGross').innerText = '₹' + Math.round(grossSalary).toLocaleString('en-IN');
+  document.getElementById('tUpad').innerText = '₹' + Math.round(totalUpad).toLocaleString('en-IN');
+  document.getElementById('tSalary').innerText = '₹' + Math.round(netSalary).toLocaleString('en-IN');
+
+  if (shouldSave) {
+    saveCurrentRecord();
+  }
+}
+
+function resetCurrentMonth() {
+  if (confirm('Are you sure you want to clear this worker\'s data for the current month?')) {
+    document.querySelectorAll('.st, .alltime, .upad, .sign-cell').forEach(el => el.value = '');
+    document.getElementById('workerSign').innerText = '';
+    calc(true);
+  }
+}
+
+/* ==================== ALL WORKERS MONTHLY SALARY SHEET ==================== */
+function openMonthlyReport() {
+  saveCurrentRecord();
+  document.getElementById('individualView').style.display = 'none';
+  document.getElementById('reportView').style.display = 'flex';
+  document.getElementById('repMonthPicker').value = appState.selectedMonth;
+  document.getElementById('repAuthSign').innerText = appState.company.authSign || '';
+  renderMonthlyReport(appState.selectedMonth);
+}
+
+function closeMonthlyReport() {
+  document.getElementById('reportView').style.display = 'none';
+  document.getElementById('individualView').style.display = 'flex';
+  loadCurrentRecord();
+}
+
+function changeReportMonth() {
+  const m = document.getElementById('repMonthPicker').value;
+  if (m) {
+    appState.selectedMonth = m;
+    persistState();
+    renderMonthlyReport(m);
+  }
+}
+
+function renderMonthlyReport(monthStr) {
+  if (monthStr) {
+    const dt = new Date(monthStr + '-02');
+    document.getElementById('repMonthTitle').innerText = dt.toLocaleString('en-IN', { month: 'long', year: 'numeric' });
+  } else {
+    document.getElementById('repMonthTitle').innerText = '-';
+  }
+
+  const tbody = document.getElementById('reportRows');
+  const tfoot = document.getElementById('reportFooter');
+  tbody.innerHTML = '';
+
+  let sumP = 0, sumH = 0, sumA = 0, sumEff = 0, sumHours = 0, sumGross = 0, sumUpad = 0, sumNet = 0;
+
+  appState.workers.forEach((w, idx) => {
+    const key = getRecordKey(w.id, monthStr);
+    const rec = appState.records[key] || { rate: 0, otRate: '', rows: [] };
+
+    let p = 0, h = 0, a = 0, hours = 0, upad = 0;
+    if (Array.isArray(rec.rows)) {
+      rec.rows.forEach(r => {
+        if (r.st === 'P') p++;
+        else if (r.st === '½') h++;
+        else if (r.st === 'A') a++;
+        hours += Number(r.at || 0);
+        upad += Number(r.upad || 0);
+      });
+    }
+
+    const eff = p + (h * 0.5);
+    const rate = Number(rec.rate || 0);
+    const otRate = (rec.otRate !== '' && rec.otRate !== undefined) ? Number(rec.otRate) : (rate / 8);
+    const gross = Math.round((eff * rate) + (hours * otRate));
+    const net = Math.round(gross - upad);
+
+    sumP += p;
+    sumH += h;
+    sumA += a;
+    sumEff += eff;
+    sumHours += hours;
+    sumGross += gross;
+    sumUpad += upad;
+    sumNet += net;
+
+    const tr = document.createElement('tr');
+    tr.innerHTML = `
+      <td>${idx + 1}</td>
+      <td class="text-left"></td>
+      <td></td>
+      <td>₹${rate}</td>
+      <td class="green"><b>${p}</b></td>
+      <td class="gold"><b>${h}</b></td>
+      <td class="red"><b>${a}</b></td>
+      <td><b>${eff}</b></td>
+      <td class="blue">${hours}</td>
+      <td>₹${gross.toLocaleString('en-IN')}</td>
+      <td class="red">₹${Math.round(upad).toLocaleString('en-IN')}</td>
+      <td class="purple"><b>₹${net.toLocaleString('en-IN')}</b></td>
+      <td style="font-family: Georgia, serif; font-style: italic;"></td>
+    `;
+    tr.cells[1].textContent = w.name || `Worker ${idx + 1}`;
+    tr.cells[2].textContent = w.card || '-';
+    tr.cells[12].textContent = rec.workerSign || '';
+    tbody.appendChild(tr);
+  });
+
+  tfoot.innerHTML = `
+    <tr>
+      <td colspan="4" style="text-align: right;">Grand Total:</td>
+      <td class="green">${sumP}</td>
+      <td class="gold">${sumH}</td>
+      <td class="red">${sumA}</td>
+      <td>${sumEff}</td>
+      <td class="blue">${sumHours}</td>
+      <td>₹${sumGross.toLocaleString('en-IN')}</td>
+      <td class="red">₹${Math.round(sumUpad).toLocaleString('en-IN')}</td>
+      <td class="purple">₹${sumNet.toLocaleString('en-IN')}</td>
+      <td>-</td>
+    </tr>
+  `;
+}
+
+// Initialize
+loadState();
+renderCompany();
+renderWorkerDropdown();
+applyHideSectionVisibility();
+applyCalcVisibility();
+loadCurrentRecord();
+setupPwaInstall();
+ if ('serviceWorker' in navigator) {
+    window.addEventListener('load', () => {
+      navigator.serviceWorker.register('./sw.js').catch((err) => {
+        console.error('Service Worker registration failed:', err);
+      });
+    });
+ }
+</script>
+<script>
+  ['./cloud-sync.js', './drive-sync.mjs'].forEach(function (src) {
+    var script = document.createElement('script');
+    script.type = 'module';
+    script.async = false;
+    script.src = src;
+    document.body.appendChild(script);
+  });
+</script>
+</body>
+</html>

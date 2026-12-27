@@ -1,11 +1,94 @@
-<div align="center">
+# Self-Attendance Pro
+वर्कर्स की दैनिक उपस्थिति, वेतन और मासिक रिपोर्ट मैनेज करने के लिए एक simple और fast Progressive Web App।
 
-<img width="1200" height="475" alt="GHBanner" src="https://github.com/user-attachments/assets/0aa67016-6eaf-458a-adb2-6e31a0763ed6" />
+[![Live Demo](https://img.shields.io/badge/Live_Demo-Open_App-2ea44f?style=for-the-badge&logo=githubpages&logoColor=white)](https://kgshankar876-ops.github.io/Self-Attendance-pro/)
+[![Owner](https://img.shields.io/badge/Owner-kgshankar876--ops-181717?style=for-the-badge&logo=github)](https://github.com/kgshankar876-ops)
+[![Date](https://img.shields.io/badge/Date-18_Dec_2026-0a66c2?style=for-the-badge&logo=calendar&logoColor=white)](#)
+[![All Workers Report](https://img.shields.io/badge/All_Workers_Report-Available-7952b3?style=for-the-badge&logo=googleanalytics&logoColor=white)](#all-workers-report)
+[![PDF](https://img.shields.io/badge/PDF-Print_Export-d93025?style=for-the-badge&logo=adobeacrobatreader&logoColor=white)](#pdf-report)
+[![Features](https://img.shields.io/badge/Features-View_All-f59e0b?style=for-the-badge&logo=rocket&logoColor=white)](#features)
+[![App Interface](https://img.shields.io/badge/App_Interface-View_Screenshots-0969da?style=for-the-badge&logo=googlechrome&logoColor=white)](#screenshots)
 
-  <h1>Built with AI Studio</h2>
+## Live Demo
 
-  <p>The fastest path from prompt to production with Gemini.</p>
+👉 **[App अभी खोलें](https://kgshankar876-ops.github.io/Self-Attendance-pro/)**
 
-  <a href="https://aistudio.google.com/apps">Start building</a>
+## App Interface
 
-</div>
+![Self-Attendance Pro App Interface](./screenshot/app-interface.png)
+
+Attendance card की मुख्य स्क्रीन में वर्कर स्विच, तारीख, P/Half/A status, OT hours, advance, salary calculation और signature fields दिखाई देते हैं।
+
+## All Workers Report
+
+![All Workers Monthly Salary Report](./screenshot/all-workers-report.png)
+
+**All Workers Report** में सभी वर्कर्स की monthly salary sheet दिखाई जाती है। इसमें worker name, rate, present, half-day, absent, effective days, overtime, gross salary, advance और net salary शामिल हैं।
+
+## PDF Report
+
+![PDF और Print Report](./screenshot/all-workers-report.png)
+
+- Individual attendance card को **Print / PDF** में export करें।
+- Monthly all-workers salary sheet को भी **PDF** बटन से print/export करें।
+- PDF print layout में signatures और totals साफ दिखाई देते हैं।
+
+## Features
+
+- 👷 Multiple workers add, edit और delete
+- 🔄 Worker और month switch
+- 📅 1 से 31 तारीख का daily attendance card
+- ✅ Present, Half Day और Absent status
+- ⏱️ Overtime hours और salary calculation
+- 💰 Advance/उपादेयता और net salary calculation
+- 📊 सभी वर्कर्स की monthly salary report
+- 🖨️ Individual और all-workers report का PDF/Print export
+- 💬 WhatsApp पर summary share
+- 💾 JSON backup और restore
+- ☁️ Gmail login और Google Drive auto backup
+- 📱 Mobile-friendly PWA interface
+- 🗓️ 3 महीने तक local data retention
+- ✍️ Prepared और authorized signature fields
+
+## Screenshots
+
+| App Interface | All Workers Report |
+|---|---|
+| ![App Interface](./screenshot/app-interface.png) | ![All Workers Report](./screenshot/all-workers-report.png) |
+
+### Additional Screenshot Folder
+
+Owner के लिए screenshots को repository के [`screenshot`](./screenshot/) folder में रखें।
+
+अन्य दिखाने वाली screenshots के लिए सुझाए गए नाम:
+
+- `screenshot/app-interface.png`
+- `screenshot/all-workers-report.png`
+- `screenshot/pdf-report.png`
+- `screenshot/features.png`
+
+## Technology
+
+- HTML
+- CSS
+- JavaScript
+- Progressive Web App (PWA)
+- Firebase
+- Google Drive sync
+
+## Owner
+
+- **GitHub:** [kgshankar876-ops](https://github.com/kgshankar876-ops)
+- **Live App:** [kgshankar876-ops.github.io/Self-Attendance-pro](https://kgshankar876-ops.github.io/Self-Attendance-pro/)
+
+---
+
+<p align="center">Made for easy worker attendance and salary management.</p>
+<span class="badge badge--solid">नया</span>
+<span class="badge badge--outline">Draft</span>
+<span class="badge badge--soft">PRO</span>
+<span class="badge badge--success">सक्रिय</span>
+<span class="badge badge--warning">लंबित</span>
+<span class="badge badge--danger">रद्द</span>
+<span class="badge badge--info">जानकारी</span>
+<span class="badge badge--gradient">विशेष</span>
