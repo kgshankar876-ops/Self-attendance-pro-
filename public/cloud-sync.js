@@ -102,7 +102,7 @@ if (!hasFirebaseConfig) {
         signInWithPopup,
         signOut
       },
-      { getFirestore, doc, getDoc, onSnapshot, runTransaction, serverTimestamp }
+      { initializeFirestore, doc, getDoc, onSnapshot, runTransaction, serverTimestamp }
     ] = await Promise.all([
       import('https://www.gstatic.com/firebasejs/10.12.5/firebase-app.js'),
       import('https://www.gstatic.com/firebasejs/10.12.5/firebase-auth.js'),
@@ -111,7 +111,9 @@ if (!hasFirebaseConfig) {
 
     const app = initializeApp(firebaseConfig);
     const auth = getAuth(app);
-    const db = getFirestore(app);
+    const db = initializeFirestore(app, {
+      experimentalAutoDetectLongPolling: true
+    });
     const requestDriveAccess = createDriveAccessRequester({
       auth,
       GoogleAuthProvider,
@@ -123,6 +125,19 @@ if (!hasFirebaseConfig) {
     let saveTimer = null;
     let syncQueue = Promise.resolve();
     let pendingConflict = null;
+    let needsInitialCloudLoad = false;
+    let retryInitialCloudLoad = null;
+
+    function isOfflineFirestoreError(error) {
+      const code = error?.code || '';
+      const message = error?.message || '';
+      return code === 'unavailable' ||
+        /client is offline|could not reach cloud firestore|failed to get document because the client is offline/i.test(message);
+    }
+
+    function setOfflineStatus() {
+      setCloudStatus('Offline — local data is safe. Will sync automatically when online.');
+    }
 
     async function signIn() {
       try {
@@ -239,6 +254,11 @@ if (!hasFirebaseConfig) {
       syncQueue = syncQueue
         .then(() => syncCurrentState(user))
         .catch((error) => {
+          if (isOfflineFirestoreError(error)) {
+            console.warn('Cloud sync deferred while offline:', error.message);
+            setOfflineStatus();
+            return;
+          }
           console.error('Cloud sync failed:', error);
           setCloudStatus(`Cloud sync issue: ${error.message} — local data is safe.`);
         });
@@ -280,6 +300,8 @@ if (!hasFirebaseConfig) {
       }
       activeUser = user;
       pendingConflict = null;
+      needsInitialCloudLoad = false;
+      retryInitialCloudLoad = null;
       setAccountUI(user);
       window.attendanceCloudUser = user
         ? { uid: user.uid, email: user.email || '' }
@@ -296,7 +318,7 @@ if (!hasFirebaseConfig) {
       setCloudStatus(`${user.email || 'Google account'}: Checking Cloud data…`);
       const userDocument = doc(db, 'users', user.uid);
 
-      try {
+      async function performInitialCloudLoad() {
         const savedConflict = localStorage.getItem(CLOUD_CONFLICT_KEY);
         if (savedConflict) {
           try {
@@ -312,62 +334,94 @@ if (!hasFirebaseConfig) {
           }
         }
 
-        if (!pendingConflict) {
-          const snapshot = await getDoc(userDocument);
-          if (activeUser?.uid !== user.uid) return;
-          if (snapshot.exists()) {
-            const cloudState = snapshot.data().state;
-            const baseState = readSyncedState(user);
-            const hasUnsyncedLocalChanges = baseState !== null &&
-              !statesEqual(window.getAttendanceState(), baseState);
-            if (hasUnsyncedLocalChanges) {
-              await requestSync(user);
-            } else {
-              if (!restoreCloudState(cloudState)) return;
-              storeSyncedState(cloudState, user);
-              window.dispatchEvent(new CustomEvent('attendance-cloud-sync-complete', {
-                detail: { state: cloudState }
-              }));
-              setSyncedStatus(user);
-            }
-          } else {
-            const previousOwner = localStorage.getItem(CLOUD_OWNER_KEY);
-            if (previousOwner && previousOwner !== user.uid) {
-              restoreCloudState(null);
-            }
-            localStorage.removeItem(CLOUD_SYNCED_STATE_KEY);
-            localStorage.setItem(CLOUD_OWNER_KEY, user.uid);
-            await requestSync(user);
-          }
+        if (pendingConflict) {
+          needsInitialCloudLoad = false;
+          return;
         }
 
+        const snapshot = await getDoc(userDocument);
         if (activeUser?.uid !== user.uid) return;
-        unsubscribeSnapshot = onSnapshot(userDocument, (updatedSnapshot) => {
-          if (!updatedSnapshot.exists() || updatedSnapshot.metadata.hasPendingWrites) return;
-          const updatedState = updatedSnapshot.data().state;
-          if (pendingConflict) return;
+        needsInitialCloudLoad = false;
+        if (snapshot.exists()) {
+          const cloudState = snapshot.data().state;
           const baseState = readSyncedState(user);
-          const localState = window.getAttendanceState();
-          if (baseState !== null && statesEqual(updatedState, baseState)) return;
-          if (baseState !== null && statesEqual(localState, baseState)) {
-            if (restoreCloudState(updatedState)) {
-              storeSyncedState(updatedState, user);
-              window.dispatchEvent(new CustomEvent('attendance-cloud-sync-complete', {
-                detail: { state: updatedState }
-              }));
-              setSyncedStatus(user);
-            }
+          const hasUnsyncedLocalChanges = baseState !== null &&
+            !statesEqual(window.getAttendanceState(), baseState);
+          if (hasUnsyncedLocalChanges) {
+            await requestSync(user);
           } else {
-            requestSync(user);
+            if (!restoreCloudState(cloudState)) return;
+            storeSyncedState(cloudState, user);
+            window.dispatchEvent(new CustomEvent('attendance-cloud-sync-complete', {
+              detail: { state: cloudState }
+            }));
+            setSyncedStatus(user);
           }
-        }, (error) => {
-          console.error('Cloud sync listener failed:', error);
-          setCloudStatus(`Cloud sync issue: ${error.message}`);
-        });
-      } catch (error) {
-        console.error('Cloud data load failed:', error);
-        setCloudStatus(`Could not load Cloud data: ${error.message} — local data is safe.`);
+        } else {
+          const previousOwner = localStorage.getItem(CLOUD_OWNER_KEY);
+          if (previousOwner && previousOwner !== user.uid) {
+            restoreCloudState(null);
+          }
+          localStorage.removeItem(CLOUD_SYNCED_STATE_KEY);
+          localStorage.setItem(CLOUD_OWNER_KEY, user.uid);
+          await requestSync(user);
+        }
       }
+
+      try {
+        await performInitialCloudLoad();
+      } catch (error) {
+        if (activeUser?.uid !== user.uid) return;
+        if (isOfflineFirestoreError(error)) {
+          needsInitialCloudLoad = true;
+          console.warn('Cloud Firestore temporarily unreachable; operating in offline mode.');
+          setOfflineStatus();
+        } else {
+          console.error('Cloud data load failed:', error);
+          setCloudStatus(`Could not load Cloud data: ${error.message} — local data is safe.`);
+        }
+      }
+
+      if (activeUser?.uid !== user.uid) return;
+      unsubscribeSnapshot = onSnapshot(userDocument, (updatedSnapshot) => {
+        if (!updatedSnapshot.exists() || updatedSnapshot.metadata.hasPendingWrites) return;
+        needsInitialCloudLoad = false;
+        const updatedState = updatedSnapshot.data().state;
+        if (pendingConflict) return;
+        const baseState = readSyncedState(user);
+        const localState = window.getAttendanceState();
+        if (baseState !== null && statesEqual(updatedState, baseState)) return;
+        if (baseState !== null && statesEqual(localState, baseState)) {
+          if (restoreCloudState(updatedState)) {
+            storeSyncedState(updatedState, user);
+            window.dispatchEvent(new CustomEvent('attendance-cloud-sync-complete', {
+              detail: { state: updatedState }
+            }));
+            setSyncedStatus(user);
+          }
+        } else {
+          requestSync(user);
+        }
+      }, (error) => {
+        if (isOfflineFirestoreError(error)) {
+          console.warn('Cloud sync listener waiting for connection:', error.message);
+          setOfflineStatus();
+          return;
+        }
+        console.error('Cloud sync listener failed:', error);
+        setCloudStatus(`Cloud sync issue: ${error.message}`);
+      });
+
+      retryInitialCloudLoad = () => {
+        if (activeUser?.uid !== user.uid || !needsInitialCloudLoad) return;
+        performInitialCloudLoad().catch((error) => {
+          if (isOfflineFirestoreError(error)) {
+            setOfflineStatus();
+          } else {
+            console.error('Cloud retry failed:', error);
+          }
+        });
+      };
     });
 
     window.addEventListener('attendance-state-changed', () => {
@@ -378,7 +432,12 @@ if (!hasFirebaseConfig) {
     });
 
     window.addEventListener('online', () => {
-      if (activeUser) requestSync(activeUser);
+      if (!activeUser) return;
+      if (needsInitialCloudLoad && retryInitialCloudLoad) {
+        retryInitialCloudLoad();
+      } else {
+        requestSync(activeUser);
+      }
     });
 
     window.addEventListener('attendance-cloud-conflict-resolved', () => {

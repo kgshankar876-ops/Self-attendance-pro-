@@ -755,6 +755,242 @@
     background: #f8fafc;
     flex-shrink: 0;
   }
+
+  /* ==================== SIDEBAR CALENDAR ==================== */
+  .drawer-cal-section {
+    padding: 11px 11px 10px;
+  }
+  .drawer-cal-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+    margin-bottom: 10px;
+  }
+  .drawer-cal-title-group {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-width: 0;
+  }
+  .drawer-cal-badge-icon {
+    width: 28px;
+    height: 28px;
+    border-radius: 8px;
+    background: linear-gradient(135deg, #b03060 0%, #881337 100%);
+    color: #fff;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    box-shadow: 0 3px 8px rgba(176, 48, 96, 0.24);
+  }
+  .drawer-cal-badge-icon .button-icon {
+    width: 15px;
+    height: 15px;
+  }
+  .drawer-cal-month-wrap {
+    min-width: 0;
+  }
+  .drawer-cal-month {
+    font-size: 13px;
+    font-weight: 800;
+    color: #0f172a;
+    line-height: 1.15;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .drawer-cal-year {
+    font-size: 10px;
+    font-weight: 600;
+    color: #64748b;
+    line-height: 1.2;
+    font-variant-numeric: tabular-nums;
+  }
+  .drawer-cal-nav {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    flex-shrink: 0;
+  }
+  .drawer-cal-today-btn {
+    height: 26px;
+    padding: 0 8px;
+    border-radius: 7px;
+    border: 1px solid #fecdd3;
+    background: #fff1f2;
+    color: #9f1239;
+    font-size: 10px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: background 0.15s ease, transform 0.1s ease;
+  }
+  .drawer-cal-today-btn:hover {
+    background: #ffe4e6;
+  }
+  .drawer-cal-today-btn:active {
+    transform: scale(0.95);
+  }
+  .drawer-cal-nav-btn {
+    width: 26px;
+    height: 26px;
+    border-radius: 7px;
+    border: 1px solid #e2e8f0;
+    background: #f8fafc;
+    color: #1e293b;
+    font-size: 15px;
+    font-weight: 700;
+    line-height: 1;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    padding: 0;
+    transition: background 0.15s ease, border-color 0.15s ease, transform 0.1s ease;
+  }
+  .drawer-cal-nav-btn:hover {
+    background: #fff;
+    border-color: #cbd5e1;
+  }
+  .drawer-cal-nav-btn:active {
+    transform: scale(0.93);
+  }
+  .drawer-cal-weekdays {
+    display: grid;
+    grid-template-columns: repeat(7, 1fr);
+    gap: 3px;
+    margin-bottom: 4px;
+  }
+  .drawer-cal-weekdays span {
+    text-align: center;
+    font-size: 10px;
+    font-weight: 700;
+    color: #64748b;
+    padding: 2px 0;
+    letter-spacing: 0.2px;
+  }
+  .drawer-cal-weekdays span.sun {
+    color: #be123c;
+  }
+  .drawer-cal-grid {
+    display: grid;
+    grid-template-columns: repeat(7, 1fr);
+    gap: 3px;
+  }
+  .drawer-cal-empty {
+    aspect-ratio: 1;
+  }
+  .drawer-cal-day {
+    position: relative;
+    aspect-ratio: 1;
+    min-height: 30px;
+    border-radius: 8px;
+    border: 1px solid transparent;
+    background: #f8fafc;
+    color: #1e293b;
+    font-size: 11px;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 2px;
+    padding: 0;
+    cursor: pointer;
+    transition: transform 0.1s ease, background 0.14s ease, border-color 0.14s ease, box-shadow 0.14s ease;
+  }
+  .drawer-cal-day:hover {
+    background: #e2e8f0;
+    border-color: #cbd5e1;
+    transform: translateY(-1px);
+  }
+  .drawer-cal-day:active {
+    transform: scale(0.93);
+  }
+  .drawer-cal-day.is-sun {
+    background: #fff7f8;
+    color: #be123c;
+  }
+  .drawer-cal-day.status-p {
+    background: #dcfce7;
+    border-color: #86efac;
+    color: #14532d;
+    font-weight: 700;
+  }
+  .drawer-cal-day.status-h {
+    background: #fef3c7;
+    border-color: #fcd34d;
+    color: #78350f;
+    font-weight: 700;
+  }
+  .drawer-cal-day.status-a {
+    background: #fee2e2;
+    border-color: #fca5a5;
+    color: #7f1d1d;
+    font-weight: 700;
+  }
+  .drawer-cal-day.is-today {
+    box-shadow: inset 0 0 0 2px #b03060;
+    font-weight: 800;
+  }
+  .drawer-cal-dot {
+    width: 4px;
+    height: 4px;
+    border-radius: 999px;
+    display: block;
+    background: transparent;
+  }
+  .drawer-cal-day.status-p .drawer-cal-dot { background: #16a34a; }
+  .drawer-cal-day.status-h .drawer-cal-dot { background: #d97706; }
+  .drawer-cal-day.status-a .drawer-cal-dot { background: #dc2626; }
+  .drawer-cal-summary {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+    margin-top: 9px;
+    padding-top: 8px;
+    border-top: 1px solid #eef2f6;
+  }
+  .drawer-cal-legend {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 10.5px;
+    font-weight: 700;
+    color: #334155;
+    font-variant-numeric: tabular-nums;
+  }
+  .drawer-cal-stat {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+  }
+  .drawer-cal-stat i {
+    width: 7px;
+    height: 7px;
+    border-radius: 999px;
+    display: inline-block;
+  }
+  .drawer-cal-stat.p i { background: #16a34a; }
+  .drawer-cal-stat.h i { background: #d97706; }
+  .drawer-cal-stat.a i { background: #dc2626; }
+  .drawer-cal-hint {
+    font-size: 9.5px;
+    color: #64748b;
+    font-weight: 600;
+    white-space: nowrap;
+  }
+  @keyframes calRowFlash {
+    0% { background-color: #ffe4e6; }
+    65% { background-color: #fef3c7; }
+    100% { background-color: transparent; }
+  }
+  table.att-table tbody tr.cal-row-flash td {
+    animation: calRowFlash 1.5s ease;
+  }
   .drawer-field {
     margin-bottom: 6px;
   }
@@ -1851,6 +2087,7 @@
   <symbol id="icon-share" viewBox="0 0 24 24"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.7 10.7 6.6-4.4m-6.6 7 6.6 4.4"/></symbol>
   <symbol id="icon-install" viewBox="0 0 24 24"><rect x="4" y="2" width="16" height="20" rx="2"/><path d="M12 6v9m-4-4 4 4 4-4m-7 7h6"/></symbol>
   <symbol id="icon-user" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 20c0-3.5 3.6-6 8-6s8 2.5 8 6"/></symbol>
+  <symbol id="icon-calendar" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 10h18"/></symbol>
 </svg>
 
 <div class="card" id="mainCard">
@@ -2007,6 +2244,35 @@
   </div>
 
   <div class="drawer-body">
+    <div class="drawer-section drawer-cal-section" aria-label="Attendance calendar">
+      <div class="drawer-cal-head">
+        <div class="drawer-cal-title-group">
+          <span class="drawer-cal-badge-icon"><svg class="button-icon"><use href="#icon-calendar"/></svg></span>
+          <div class="drawer-cal-month-wrap">
+            <div class="drawer-cal-month" id="drawerCalMonth">—</div>
+            <div class="drawer-cal-year" id="drawerCalYear">—</div>
+          </div>
+        </div>
+        <div class="drawer-cal-nav">
+          <button class="drawer-cal-today-btn" type="button" onclick="jumpToToday()" title="Jump to today" aria-label="Jump to today">Today</button>
+          <button class="drawer-cal-nav-btn" type="button" onclick="stepCalendarMonth(-1)" title="Previous month" aria-label="Previous month">‹</button>
+          <button class="drawer-cal-nav-btn" type="button" onclick="stepCalendarMonth(1)" title="Next month" aria-label="Next month">›</button>
+        </div>
+      </div>
+      <div class="drawer-cal-weekdays" aria-hidden="true">
+        <span class="sun">S</span><span>M</span><span>T</span><span>W</span><span>T</span><span>F</span><span>S</span>
+      </div>
+      <div class="drawer-cal-grid" id="drawerCalGrid"></div>
+      <div class="drawer-cal-summary">
+        <div class="drawer-cal-legend">
+          <span class="drawer-cal-stat p"><i></i><span id="calCountP">0</span></span>
+          <span class="drawer-cal-stat h"><i></i><span id="calCountH">0</span></span>
+          <span class="drawer-cal-stat a"><i></i><span id="calCountA">0</span></span>
+        </div>
+        <span class="drawer-cal-hint">Tap day to mark</span>
+      </div>
+    </div>
+
     <div class="drawer-section">
       <div class="drawer-sec-title">Card Controls</div>
       <div class="drawer-ctrl-list">
@@ -2367,6 +2633,7 @@ function stepWorker(delta) {
 
 /* ==================== SIDE DRAWER ==================== */
 function openDrawer() {
+  renderDrawerCalendar();
   document.getElementById('sideDrawer').classList.add('open');
   document.getElementById('drawerBackdrop').classList.add('open');
 }
@@ -2374,6 +2641,140 @@ function openDrawer() {
 function closeDrawer() {
   document.getElementById('sideDrawer').classList.remove('open');
   document.getElementById('drawerBackdrop').classList.remove('open');
+}
+
+/* ==================== SIDEBAR CALENDAR ==================== */
+function renderDrawerCalendar() {
+  const grid = document.getElementById('drawerCalGrid');
+  const monthLabel = document.getElementById('drawerCalMonth');
+  const yearLabel = document.getElementById('drawerCalYear');
+  if (!grid || !monthLabel || !yearLabel) return;
+
+  const now = new Date();
+  let year = now.getFullYear();
+  let monthIndex = now.getMonth();
+  if (appState.selectedMonth && /^\d{4}-\d{2}$/.test(appState.selectedMonth)) {
+    const parts = appState.selectedMonth.split('-').map(Number);
+    year = parts[0];
+    monthIndex = parts[1] - 1;
+  }
+
+  const headerDate = new Date(year, monthIndex, 1);
+  monthLabel.textContent = headerDate.toLocaleString('en-US', { month: 'long' });
+  yearLabel.textContent = String(year);
+
+  const firstWeekday = headerDate.getDay();
+  const daysInMonth = new Date(year, monthIndex + 1, 0).getDate();
+  const rec = appState.records[getRecordKey()] || { rows: [] };
+  const rows = Array.isArray(rec.rows) ? rec.rows : [];
+
+  const isCurrentMonth = now.getFullYear() === year && now.getMonth() === monthIndex;
+  const todayDate = now.getDate();
+
+  let pCount = 0;
+  let hCount = 0;
+  let aCount = 0;
+  const frag = document.createDocumentFragment();
+
+  for (let i = 0; i < firstWeekday; i++) {
+    const spacer = document.createElement('span');
+    spacer.className = 'drawer-cal-empty';
+    spacer.setAttribute('aria-hidden', 'true');
+    frag.appendChild(spacer);
+  }
+
+  for (let day = 1; day <= daysInMonth; day++) {
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'drawer-cal-day';
+
+    const dayOfWeek = (firstWeekday + day - 1) % 7;
+    if (dayOfWeek === 0) btn.classList.add('is-sun');
+    if (isCurrentMonth && day === todayDate) btn.classList.add('is-today');
+
+    const status = rows[day - 1]?.st || '';
+    if (status === 'P') {
+      btn.classList.add('status-p');
+      pCount++;
+    } else if (status === '½') {
+      btn.classList.add('status-h');
+      hCount++;
+    } else if (status === 'A') {
+      btn.classList.add('status-a');
+      aCount++;
+    }
+
+    const statusText = status === 'P' ? 'Present' : status === '½' ? 'Half-day' : status === 'A' ? 'Absent' : 'Not marked';
+    btn.title = `${monthLabel.textContent} ${day}, ${year} — ${statusText}`;
+    btn.setAttribute('aria-label', btn.title);
+    btn.onclick = () => jumpToCalendarDay(day);
+
+    const num = document.createElement('span');
+    num.textContent = String(day);
+    const dot = document.createElement('span');
+    dot.className = 'drawer-cal-dot';
+    dot.setAttribute('aria-hidden', 'true');
+    btn.append(num, dot);
+    frag.appendChild(btn);
+  }
+
+  grid.replaceChildren(frag);
+
+  const pEl = document.getElementById('calCountP');
+  const hEl = document.getElementById('calCountH');
+  const aEl = document.getElementById('calCountA');
+  if (pEl) pEl.textContent = String(pCount);
+  if (hEl) hEl.textContent = String(hCount);
+  if (aEl) aEl.textContent = String(aCount);
+}
+
+function stepCalendarMonth(delta) {
+  saveCurrentRecord();
+  const now = new Date();
+  let year = now.getFullYear();
+  let monthIndex = now.getMonth();
+  if (appState.selectedMonth && /^\d{4}-\d{2}$/.test(appState.selectedMonth)) {
+    const parts = appState.selectedMonth.split('-').map(Number);
+    year = parts[0];
+    monthIndex = parts[1] - 1;
+  }
+  const target = new Date(year, monthIndex + delta, 1);
+  appState.selectedMonth = `${target.getFullYear()}-${String(target.getMonth() + 1).padStart(2, '0')}`;
+  const monthInput = document.getElementById('monthInput');
+  if (monthInput) monthInput.value = appState.selectedMonth;
+  loadCurrentRecord();
+  persistState();
+  renderDrawerCalendar();
+}
+
+function jumpToCalendarDay(day) {
+  closeDrawer();
+  const tbody = document.getElementById('rows');
+  const row = tbody ? tbody.children[day - 1] : null;
+  if (!row) return;
+  row.scrollIntoView({ behavior: 'smooth', block: 'center' });
+  row.classList.remove('cal-row-flash');
+  void row.offsetWidth;
+  row.classList.add('cal-row-flash');
+  const select = row.querySelector('select.st');
+  if (select) {
+    select.focus({ preventScroll: true });
+  }
+}
+
+function jumpToToday() {
+  const now = new Date();
+  const targetMonth = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}`;
+  if (appState.selectedMonth !== targetMonth) {
+    saveCurrentRecord();
+    appState.selectedMonth = targetMonth;
+    const monthInput = document.getElementById('monthInput');
+    if (monthInput) monthInput.value = targetMonth;
+    loadCurrentRecord();
+    persistState();
+  }
+  renderDrawerCalendar();
+  jumpToCalendarDay(now.getDate());
 }
 
 /* ==================== PROFILE SETTINGS SCREEN ==================== */
@@ -3662,6 +4063,7 @@ function calc(shouldSave = true) {
   if (shouldSave) {
     saveCurrentRecord();
   }
+  renderDrawerCalendar();
 }
 
 function resetCurrentMonth() {
