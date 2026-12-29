@@ -462,7 +462,13 @@ if (!hasFirebaseConfig) {
           workerSign: 'Worker Signature',
           name: 'Name',
           card: 'ID',
-          address: 'Address'
+          address: 'Address',
+          punchLogs: 'Punch Logs',
+          inTs: 'Punch In',
+          outTs: 'Punch Out',
+          date: 'Date',
+          note: 'Note',
+          workerName: 'Worker'
         };
         if (path[0] === 'records') {
           const recordKey = path[1] || '';

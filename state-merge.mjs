@@ -50,23 +50,23 @@ function mergeValue(base, local, remote, path, conflicts) {
     return merged;
   }
 
-  if (path.length === 1 && path[0] === 'workers' &&
+  if (path.length === 1 && (path[0] === 'workers' || path[0] === 'punchLogs') &&
       Array.isArray(base) && Array.isArray(local) && Array.isArray(remote)) {
-    const toMap = (workers) => new Map(workers.map((worker) => [worker.id, worker]));
-    const baseWorkers = toMap(base);
-    const localWorkers = toMap(local);
-    const remoteWorkers = toMap(remote);
-    const ids = new Set([...localWorkers.keys(), ...remoteWorkers.keys(), ...baseWorkers.keys()]);
+    const toMap = (items) => new Map(items.map((item) => [item.id, item]));
+    const baseItems = toMap(base);
+    const localItems = toMap(local);
+    const remoteItems = toMap(remote);
+    const ids = new Set([...localItems.keys(), ...remoteItems.keys(), ...baseItems.keys()]);
     const merged = [];
     for (const id of ids) {
-      const worker = mergeValue(
-        baseWorkers.has(id) ? baseWorkers.get(id) : MISSING,
-        localWorkers.has(id) ? localWorkers.get(id) : MISSING,
-        remoteWorkers.has(id) ? remoteWorkers.get(id) : MISSING,
+      const mergedItem = mergeValue(
+        baseItems.has(id) ? baseItems.get(id) : MISSING,
+        localItems.has(id) ? localItems.get(id) : MISSING,
+        remoteItems.has(id) ? remoteItems.get(id) : MISSING,
         [...path, id],
         conflicts
       );
-      if (worker !== MISSING) merged.push(worker);
+      if (mergedItem !== MISSING) merged.push(mergedItem);
     }
     return merged;
   }
@@ -107,31 +107,32 @@ function assignChoice(target, key, selected) {
 
 export function applyConflictChoice(state, conflict, selected) {
   const [root, ...rest] = conflict.path;
-  if (root === 'workers' && rest.length > 0) {
-    const [workerId, ...workerPath] = rest;
-    const workers = state.workers;
-    const index = workers.findIndex((worker) => worker.id === workerId);
-    if (workerPath.length === 0) {
+  if ((root === 'workers' || root === 'punchLogs') && rest.length > 0) {
+    const [itemId, ...itemPath] = rest;
+    if (!Array.isArray(state[root])) state[root] = [];
+    const items = state[root];
+    const index = items.findIndex((item) => item.id === itemId);
+    if (itemPath.length === 0) {
       if (!selected.exists) {
-        if (index >= 0) workers.splice(index, 1);
+        if (index >= 0) items.splice(index, 1);
       } else if (index >= 0) {
-        workers[index] = clone(selected.value);
+        items[index] = clone(selected.value);
       } else {
-        workers.push(clone(selected.value));
+        items.push(clone(selected.value));
       }
       return state;
     }
     if (index < 0) {
       if (!selected.exists) return state;
-      workers.push({ id: workerId });
+      items.push({ id: itemId });
     }
-    const worker = workers.find((item) => item.id === workerId);
-    let target = worker;
-    for (const key of workerPath.slice(0, -1)) {
+    const item = items.find((entry) => entry.id === itemId);
+    let target = item;
+    for (const key of itemPath.slice(0, -1)) {
       if (!isPlainObject(target[key]) && !Array.isArray(target[key])) target[key] = {};
       target = target[key];
     }
-    assignChoice(target, workerPath[workerPath.length - 1], selected);
+    assignChoice(target, itemPath[itemPath.length - 1], selected);
     return state;
   }
 

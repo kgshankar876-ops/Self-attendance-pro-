@@ -53,7 +53,14 @@
       isPlainObject(record) &&
       (record.rows === undefined ||
         (Array.isArray(record.rows) && record.rows.every(isPlainObject)))
-    );
+    ) && (state.punchLogs === undefined ||
+      (Array.isArray(state.punchLogs) &&
+        state.punchLogs.every((entry) =>
+          isPlainObject(entry) &&
+          typeof entry.id === 'string' &&
+          entry.id.trim() &&
+          typeof entry.inTs === 'number'
+        )));
   }
 
   globalThis.AttendanceAppState = Object.freeze({
