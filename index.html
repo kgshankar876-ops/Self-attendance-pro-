@@ -1343,6 +1343,46 @@
       display: block;
     }
     .menu-dots-btn, .profile-head-btn, .main-arrow-bar, .drawer-backdrop, .side-drawer, .profile-screen, .pdf-modal, .no-print { display: none !important; }
+    .punch-screen { display: none !important; }
+    body.printing-punch #mainCard,
+    body.printing-punch-report #mainCard { display: none !important; }
+    body.printing-punch #punchView,
+    body.printing-punch-report #punchReportView {
+      display: flex !important;
+      position: static !important;
+      inset: auto !important;
+      height: auto !important;
+      overflow: visible !important;
+      background: #fff !important;
+    }
+    body.printing-punch .punch-header,
+    body.printing-punch-report .punch-header {
+      background: #fff !important;
+      color: #0f172a !important;
+      box-shadow: none !important;
+      border-bottom: 2px solid #0f172a !important;
+    }
+    body.printing-punch .punch-header-title,
+    body.printing-punch-report .punch-header-title { color: #0f172a !important; }
+    body.printing-punch .punch-header-sub,
+    body.printing-punch-report .punch-header-sub { color: #475569 !important; }
+    body.printing-punch .punch-body,
+    body.printing-punch-report .punch-body {
+      overflow: visible !important;
+      padding: 8px 0 !important;
+    }
+    body.printing-punch .punch-card,
+    body.printing-punch-report .punch-card {
+      box-shadow: none !important;
+      border: 1px solid #cbd5e1 !important;
+    }
+    body.printing-punch .punch-clock-hero,
+    body.printing-punch .punch-action-card,
+    body.printing-punch-report .punch-filter-card,
+    body.printing-punch .punch-del-btn,
+    body.printing-punch-report .punch-del-btn {
+      display: none !important;
+    }
     .editable-field, .sign-val { border-color: transparent !important; background: transparent !important; }
     .editable-field:empty:before, .sign-val:empty:before { content: ""; }
     .header-box { display: block; text-align: center; padding-bottom: 4px; margin-bottom: 6px; }
@@ -2059,6 +2099,632 @@
     font-weight: 600;
   }
   .pdf-modal-status[hidden] { display: none; }
+
+  /* ==================== PUNCH IN / OUT BUTTONS & SCREENS ==================== */
+  .main-punch-btn {
+    height: 28px;
+    padding: 0 9px;
+    border-radius: 6px;
+    border: 1px solid rgba(15, 23, 42, 0.14);
+    background: linear-gradient(135deg, #0f172a 0%, #334155 100%);
+    color: #fff;
+    font-size: 11px;
+    font-weight: 700;
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    cursor: pointer;
+    flex-shrink: 0;
+    white-space: nowrap;
+    box-shadow: 0 2px 6px rgba(15, 23, 42, 0.16);
+    transition: transform 0.12s ease, filter 0.15s ease;
+  }
+  .main-punch-btn:hover { filter: brightness(1.1); }
+  .main-punch-btn:active { transform: scale(0.95); }
+  .main-punch-btn .button-icon {
+    width: 13px;
+    height: 13px;
+  }
+  .main-punch-dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 999px;
+    background: #10b981;
+    display: none;
+    box-shadow: 0 0 0 2px rgba(16, 185, 129, 0.35);
+  }
+  .main-punch-btn.is-active .main-punch-dot {
+    display: inline-block;
+    animation: punchPulse 1.5s infinite ease-in-out;
+  }
+  .drawer-ctrl-icon.punch { background: linear-gradient(135deg, #4f46e5, #3730a3); }
+
+  @keyframes punchPulse {
+    0%, 100% { opacity: 1; transform: scale(1); }
+    50% { opacity: 0.45; transform: scale(0.82); }
+  }
+
+  .punch-screen {
+    position: fixed;
+    inset: 0;
+    z-index: 1005;
+    display: none;
+    flex-direction: column;
+    background: #eef2f6;
+    overflow: hidden;
+  }
+  .punch-screen.open { display: flex; }
+  .punch-screen.report-layer { z-index: 1008; }
+
+  .punch-header {
+    background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
+    border-bottom: 2.5px solid #b03060;
+    padding: max(12px, env(safe-area-inset-top)) 14px 12px;
+    color: #fff;
+    flex-shrink: 0;
+    box-shadow: 0 4px 16px rgba(15, 23, 42, 0.16);
+  }
+  .punch-header-inner {
+    max-width: 760px;
+    margin: 0 auto;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+  }
+  .punch-header-left {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-width: 0;
+  }
+  .punch-header-title {
+    font-size: 16px;
+    font-weight: 800;
+    color: #fff;
+    line-height: 1.2;
+    letter-spacing: 0.15px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .punch-header-sub {
+    font-size: 11px;
+    color: #cbd5e1;
+    margin-top: 1px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .punch-fmt-toggle {
+    display: inline-flex;
+    align-items: center;
+    padding: 3px;
+    border-radius: 10px;
+    background: rgba(255, 255, 255, 0.1);
+    border: 1px solid rgba(255, 255, 255, 0.18);
+    flex-shrink: 0;
+  }
+  .punch-fmt-btn {
+    border: none;
+    background: transparent;
+    color: #cbd5e1;
+    font-size: 11px;
+    font-weight: 700;
+    padding: 5px 9px;
+    border-radius: 7px;
+    cursor: pointer;
+    transition: background 0.15s ease, color 0.15s ease;
+  }
+  .punch-fmt-btn.active {
+    background: #fff;
+    color: #0f172a;
+    box-shadow: 0 2px 6px rgba(15, 23, 42, 0.2);
+  }
+
+  .punch-body {
+    flex: 1;
+    overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
+    padding: 14px 12px max(28px, env(safe-area-inset-bottom));
+  }
+  .punch-inner {
+    max-width: 760px;
+    margin: 0 auto;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+  .punch-card {
+    background: #fff;
+    border: 1px solid rgba(15, 23, 42, 0.07);
+    border-radius: 16px;
+    padding: 14px;
+    box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04), 0 8px 24px rgba(15, 23, 42, 0.05);
+  }
+
+  /* Live IST Clock Hero */
+  .punch-clock-hero {
+    position: relative;
+    overflow: hidden;
+    background: linear-gradient(135deg, #0f172a 0%, #1e293b 58%, #312e81 100%);
+    color: #fff;
+    border-radius: 18px;
+    padding: 18px 16px 16px;
+    text-align: center;
+    box-shadow: 0 12px 28px rgba(15, 23, 42, 0.22);
+  }
+  .punch-clock-hero::before {
+    content: "";
+    position: absolute;
+    top: -45px;
+    right: -35px;
+    width: 150px;
+    height: 150px;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(176, 48, 96, 0.35), transparent 70%);
+    pointer-events: none;
+  }
+  .punch-tz-pill {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 4px 11px;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.12);
+    border: 1px solid rgba(255, 255, 255, 0.18);
+    font-size: 10.5px;
+    font-weight: 700;
+    letter-spacing: 0.45px;
+    color: #e2e8f0;
+    margin-bottom: 10px;
+  }
+  .punch-live-dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: #22c55e;
+    box-shadow: 0 0 8px rgba(34, 197, 94, 0.8);
+    animation: punchPulse 1.4s infinite ease-in-out;
+  }
+  .punch-clock-time {
+    position: relative;
+    font-size: clamp(32px, 9vw, 48px);
+    font-weight: 800;
+    letter-spacing: 1px;
+    line-height: 1.05;
+    font-variant-numeric: tabular-nums;
+    text-shadow: 0 4px 16px rgba(0, 0, 0, 0.28);
+  }
+  .punch-clock-date {
+    position: relative;
+    font-size: 13px;
+    font-weight: 600;
+    color: #cbd5e1;
+    margin-top: 6px;
+  }
+  .punch-session-banner {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    margin-top: 12px;
+    padding: 6px 14px;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.1);
+    border: 1px solid rgba(255, 255, 255, 0.16);
+    font-size: 12px;
+    font-weight: 700;
+    color: #e2e8f0;
+    font-variant-numeric: tabular-nums;
+  }
+  .punch-session-banner.is-in {
+    background: rgba(16, 185, 129, 0.2);
+    border-color: rgba(52, 211, 153, 0.55);
+    color: #a7f3d0;
+  }
+
+  /* Worker Selector & Punch Actions */
+  .punch-field {
+    margin-bottom: 12px;
+  }
+  .punch-field label {
+    display: block;
+    font-size: 11px;
+    font-weight: 700;
+    color: #475569;
+    text-transform: uppercase;
+    letter-spacing: 0.45px;
+    margin-bottom: 5px;
+  }
+  .punch-field select,
+  .punch-field input {
+    width: 100%;
+    height: 40px;
+    padding: 0 11px;
+    border-radius: 10px;
+    border: 1.5px solid #cbd5e1;
+    background: #f8fafc;
+    color: #0f172a;
+    font-size: 13.5px;
+    font-weight: 600;
+    outline: none;
+    transition: border-color 0.15s ease, box-shadow 0.15s ease, background 0.15s ease;
+  }
+  .punch-field select:focus,
+  .punch-field input:focus {
+    background: #fff;
+    border-color: #4f46e5;
+    box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.14);
+  }
+  .punch-main-btns {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    margin-bottom: 12px;
+  }
+  .punch-big-btn {
+    min-height: 56px;
+    padding: 10px 12px;
+    border-radius: 14px;
+    border: none;
+    color: #fff;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 3px;
+    cursor: pointer;
+    font-size: 14px;
+    font-weight: 800;
+    letter-spacing: 0.2px;
+    transition: transform 0.12s ease, filter 0.15s ease, box-shadow 0.15s ease;
+  }
+  .punch-big-btn .button-icon {
+    width: 18px;
+    height: 18px;
+  }
+  .punch-big-btn-row {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .punch-big-btn small {
+    font-size: 10px;
+    font-weight: 600;
+    opacity: 0.9;
+  }
+  .punch-big-btn.in {
+    background: linear-gradient(135deg, #10b981 0%, #047857 100%);
+    box-shadow: 0 6px 16px rgba(5, 150, 105, 0.28);
+  }
+  .punch-big-btn.out {
+    background: linear-gradient(135deg, #f43f5e 0%, #be123c 100%);
+    box-shadow: 0 6px 16px rgba(190, 18, 60, 0.26);
+  }
+  .punch-big-btn:hover:not(:disabled) {
+    filter: brightness(1.06);
+    transform: translateY(-1px);
+  }
+  .punch-big-btn:active:not(:disabled) {
+    transform: scale(0.97);
+  }
+  .punch-big-btn:disabled {
+    opacity: 0.42;
+    cursor: not-allowed;
+    box-shadow: none;
+    filter: grayscale(0.35);
+  }
+
+  .punch-util-row {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 8px;
+  }
+  .punch-util-btn {
+    min-height: 44px;
+    padding: 8px 6px;
+    border-radius: 11px;
+    border: 1.5px solid #e2e8f0;
+    background: #f8fafc;
+    color: #0f172a;
+    font-size: 11.5px;
+    font-weight: 700;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+    cursor: pointer;
+    text-align: center;
+    transition: background 0.15s ease, border-color 0.15s ease, transform 0.12s ease;
+  }
+  .punch-util-btn .button-icon {
+    width: 15px;
+    height: 15px;
+    flex-shrink: 0;
+  }
+  .punch-util-btn.report {
+    background: #f0fdfa;
+    border-color: #99f6e4;
+    color: #0f766e;
+  }
+  .punch-util-btn.report:hover { background: #ccfbf1; }
+  .punch-util-btn.pdf {
+    background: #fdf2f8;
+    border-color: #fbcfe8;
+    color: #9d174d;
+  }
+  .punch-util-btn.pdf:hover { background: #fce7f3; }
+  .punch-util-btn.manual {
+    background: #eef2ff;
+    border-color: #c7d2fe;
+    color: #3730a3;
+  }
+  .punch-util-btn.manual:hover { background: #e0e7ff; }
+  .punch-util-btn:active { transform: scale(0.96); }
+
+  .punch-status-toast {
+    margin-top: 10px;
+    padding: 8px 11px;
+    border-radius: 9px;
+    font-size: 12px;
+    font-weight: 600;
+    text-align: center;
+    background: #ecfdf5;
+    border: 1px solid #a7f3d0;
+    color: #047857;
+  }
+  .punch-status-toast.err {
+    background: #fef2f2;
+    border-color: #fecaca;
+    color: #b91c1c;
+  }
+  .punch-status-toast[hidden] { display: none; }
+
+  /* Collapsible Manual Entry Form */
+  .punch-manual-panel {
+    margin-top: 12px;
+    padding: 12px;
+    border-radius: 12px;
+    background: #f8fafc;
+    border: 1.5px dashed #cbd5e1;
+  }
+  .punch-manual-panel[hidden] { display: none; }
+  .punch-manual-title {
+    font-size: 11.5px;
+    font-weight: 800;
+    color: #334155;
+    margin-bottom: 10px;
+    text-transform: uppercase;
+    letter-spacing: 0.4px;
+  }
+  .punch-manual-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 8px;
+    margin-bottom: 8px;
+  }
+  .punch-manual-actions {
+    display: flex;
+    gap: 8px;
+    justify-content: flex-end;
+    margin-top: 8px;
+  }
+  .punch-save-btn {
+    padding: 8px 14px;
+    border-radius: 9px;
+    border: none;
+    background: linear-gradient(135deg, #4f46e5, #3730a3);
+    color: #fff;
+    font-size: 12px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  .punch-cancel-btn {
+    padding: 8px 12px;
+    border-radius: 9px;
+    border: 1px solid #cbd5e1;
+    background: #fff;
+    color: #475569;
+    font-size: 12px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+
+  /* KPI Summary Tiles */
+  .punch-kpi-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 8px;
+  }
+  .punch-kpi-grid.four {
+    grid-template-columns: repeat(4, 1fr);
+  }
+  .punch-kpi-tile {
+    background: #fff;
+    border: 1px solid rgba(15, 23, 42, 0.07);
+    border-radius: 14px;
+    padding: 11px 10px;
+    text-align: center;
+    box-shadow: 0 2px 10px rgba(15, 23, 42, 0.04);
+  }
+  .punch-kpi-label {
+    font-size: 10px;
+    font-weight: 700;
+    color: #64748b;
+    text-transform: uppercase;
+    letter-spacing: 0.45px;
+    margin-bottom: 3px;
+  }
+  .punch-kpi-val {
+    font-size: 17px;
+    font-weight: 800;
+    color: #0f172a;
+    font-variant-numeric: tabular-nums;
+    line-height: 1.2;
+  }
+  .punch-kpi-tile.green .punch-kpi-val { color: #047857; }
+  .punch-kpi-tile.indigo .punch-kpi-val { color: #4338ca; }
+  .punch-kpi-tile.rose .punch-kpi-val { color: #be123c; }
+
+  /* Card header & Table */
+  .punch-card-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin-bottom: 10px;
+    flex-wrap: wrap;
+  }
+  .punch-card-title {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 13px;
+    font-weight: 800;
+    color: #0f172a;
+  }
+  .punch-title-badge {
+    width: 28px;
+    height: 28px;
+    border-radius: 8px;
+    background: linear-gradient(135deg, #4f46e5, #3730a3);
+    color: #fff;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+  .punch-title-badge .button-icon { width: 15px; height: 15px; }
+  .punch-month-input {
+    height: 32px;
+    padding: 0 8px;
+    border-radius: 8px;
+    border: 1px solid #cbd5e1;
+    background: #f8fafc;
+    color: #0f172a;
+    font-size: 12px;
+    font-weight: 600;
+  }
+  .punch-table-wrap {
+    overflow-x: auto;
+    border: 1px solid #e2e8f0;
+    border-radius: 11px;
+  }
+  table.punch-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 12px;
+    font-variant-numeric: tabular-nums;
+    min-width: 440px;
+  }
+  table.punch-table thead th {
+    background: #0f172a;
+    color: #fff;
+    font-size: 10.5px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.35px;
+    padding: 9px 8px;
+    text-align: center;
+    white-space: nowrap;
+  }
+  table.punch-table tbody td {
+    padding: 8px 7px;
+    border-bottom: 1px solid #e2e8f0;
+    text-align: center;
+    color: #1e293b;
+    white-space: nowrap;
+  }
+  table.punch-table tbody tr:nth-child(even) td {
+    background: #f8fafc;
+  }
+  table.punch-table tbody tr:last-child td {
+    border-bottom: none;
+  }
+  table.punch-table tfoot td {
+    background: #fef3c7;
+    color: #0f172a;
+    font-weight: 800;
+    padding: 9px 8px;
+    border-top: 2px solid #cbd5e1;
+    text-align: center;
+    font-size: 12px;
+  }
+  .punch-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 2px 8px;
+    border-radius: 999px;
+    font-size: 10.5px;
+    font-weight: 700;
+  }
+  .punch-pill.done {
+    background: #dcfce7;
+    color: #166534;
+    border: 1px solid #86efac;
+  }
+  .punch-pill.active {
+    background: #fef3c7;
+    color: #92400e;
+    border: 1px solid #fcd34d;
+  }
+  .punch-pill.manual {
+    background: #e0e7ff;
+    color: #3730a3;
+    border: 1px solid #a5b4fc;
+  }
+  .punch-del-btn {
+    width: 24px;
+    height: 24px;
+    border-radius: 6px;
+    border: 1px solid #fecaca;
+    background: #fef2f2;
+    color: #dc2626;
+    font-size: 11px;
+    font-weight: 700;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0;
+  }
+  .punch-del-btn:hover { background: #fee2e2; }
+  .punch-empty {
+    padding: 24px 12px;
+    text-align: center;
+    color: #64748b;
+    font-size: 12.5px;
+    font-weight: 600;
+  }
+
+  /* Report Filter Card */
+  .punch-filter-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    margin-bottom: 10px;
+  }
+  .punch-filter-actions {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+  .punch-filter-actions .punch-util-btn {
+    flex: 1;
+    min-width: 120px;
+  }
+
+  @media (max-width: 480px) {
+    .punch-manual-grid { grid-template-columns: 1fr; }
+    .punch-kpi-grid.four { grid-template-columns: repeat(2, 1fr); }
+    .punch-filter-grid { grid-template-columns: 1fr; }
+    .punch-util-row { grid-template-columns: 1fr 1fr 1fr; gap: 6px; }
+    .punch-util-btn { font-size: 10.5px; padding: 8px 4px; }
+  }
 </style>
 </head>
 <body>
@@ -2088,6 +2754,9 @@
   <symbol id="icon-install" viewBox="0 0 24 24"><rect x="4" y="2" width="16" height="20" rx="2"/><path d="M12 6v9m-4-4 4 4 4-4m-7 7h6"/></symbol>
   <symbol id="icon-user" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 20c0-3.5 3.6-6 8-6s8 2.5 8 6"/></symbol>
   <symbol id="icon-calendar" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 10h18"/></symbol>
+  <symbol id="icon-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.5 2"/></symbol>
+  <symbol id="icon-login" viewBox="0 0 24 24"><path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"/><path d="M10 17l5-5-5-5m5 5H3"/></symbol>
+  <symbol id="icon-logout" viewBox="0 0 24 24"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="M16 17l5-5-5-5m5 5H9"/></symbol>
 </svg>
 
 <div class="card" id="mainCard">
@@ -2111,6 +2780,7 @@
   <div class="main-arrow-bar" id="mainArrowBar">
     <button class="nav-arrow-btn" onclick="stepWorker(-1)" title="Previous Worker" aria-label="Previous Worker">◀</button>
     <div class="main-worker-pill" id="quickWorkerLabel">Worker 1</div>
+    <button class="main-punch-btn" id="mainPunchBtn" type="button" onclick="openPunchView()" title="Punch In / Out (IST)" aria-label="Punch In / Out"><span class="main-punch-dot"></span><svg class="button-icon"><use href="#icon-clock"/></svg><span>Punch</span></button>
     <button class="nav-arrow-btn" onclick="stepWorker(1)" title="Next Worker" aria-label="Next Worker">▶</button>
   </div>
 
@@ -2292,6 +2962,15 @@
             <span class="drawer-ctrl-desc">Totals & net salary</span>
           </span>
           <span class="drawer-ctrl-badge" id="calcStateBadge">On</span>
+        </button>
+
+        <button class="drawer-ctrl-btn" type="button" onclick="closeDrawer(); openPunchView();" title="Punch In / Out (IST)" aria-label="Punch In / Out (IST)">
+          <span class="drawer-ctrl-icon punch"><svg class="button-icon"><use href="#icon-clock"/></svg></span>
+          <span class="drawer-ctrl-text">
+            <span class="drawer-ctrl-name">Punch In / Out</span>
+            <span class="drawer-ctrl-desc">IST clock • 12h / 24h</span>
+          </span>
+          <span class="drawer-ctrl-arrow">›</span>
         </button>
 
         <button class="drawer-ctrl-btn" type="button" onclick="openPdfModal()" title="Print / PDF" aria-label="Print / PDF">
@@ -2485,6 +3164,241 @@
   </div>
 </section>
 
+<!-- FULL-SCREEN PUNCH IN / PUNCH OUT (IST) -->
+<section class="punch-screen" id="punchView" aria-label="Punch In and Punch Out">
+  <div class="punch-header">
+    <div class="punch-header-inner">
+      <div class="punch-header-left">
+        <button class="profile-back-btn no-print" type="button" onclick="closePunchView()" title="Go back" aria-label="Go back">←</button>
+        <div style="min-width:0;">
+          <div class="punch-header-title">Punch In / Out</div>
+          <div class="punch-header-sub">Indian Standard Time (IST • UTC+5:30)</div>
+        </div>
+      </div>
+      <div class="punch-fmt-toggle no-print" role="group" aria-label="Time format">
+        <button class="punch-fmt-btn active" id="punchFmt12Btn" type="button" onclick="setPunchTimeFormat('12')">12h</button>
+        <button class="punch-fmt-btn" id="punchFmt24Btn" type="button" onclick="setPunchTimeFormat('24')">24h</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="punch-body">
+    <div class="punch-inner">
+      <!-- Live IST Clock Hero -->
+      <div class="punch-clock-hero">
+        <div class="punch-tz-pill">
+          <span class="punch-live-dot"></span>
+          <span>LIVE • IST (Asia/Kolkata • UTC+5:30)</span>
+        </div>
+        <div class="punch-clock-time" id="punchLiveTime">--:--:--</div>
+        <div class="punch-clock-date" id="punchLiveDate">—</div>
+        <div class="punch-session-banner" id="punchSessionBanner">Ready to Punch In</div>
+      </div>
+
+      <!-- Controls Card -->
+      <div class="punch-card punch-action-card no-print">
+        <div class="punch-field">
+          <label for="punchWorkerSelect">Select Worker</label>
+          <select id="punchWorkerSelect" onchange="onPunchWorkerChange()"></select>
+        </div>
+
+        <div class="punch-main-btns">
+          <button class="punch-big-btn in" id="punchInBtn" type="button" onclick="handlePunchIn()">
+            <span class="punch-big-btn-row"><svg class="button-icon"><use href="#icon-login"/></svg><span>Punch In</span></span>
+            <small id="punchInSub">Start shift (IST)</small>
+          </button>
+          <button class="punch-big-btn out" id="punchOutBtn" type="button" onclick="handlePunchOut()" disabled>
+            <span class="punch-big-btn-row"><svg class="button-icon"><use href="#icon-logout"/></svg><span>Punch Out</span></span>
+            <small id="punchOutSub">End shift (IST)</small>
+          </button>
+        </div>
+
+        <div class="punch-util-row">
+          <button class="punch-util-btn report" id="punchAllReportBtn" type="button" onclick="openPunchReportView()">
+            <svg class="button-icon"><use href="#icon-report"/></svg>
+            <span>All Data Report</span>
+          </button>
+          <button class="punch-util-btn pdf" id="punchPdfBtn" type="button" onclick="openPdfModal('punch')">
+            <svg class="button-icon"><use href="#icon-printer"/></svg>
+            <span>Print / PDF</span>
+          </button>
+          <button class="punch-util-btn manual" id="punchManualToggleBtn" type="button" onclick="togglePunchManualPanel()">
+            <svg class="button-icon"><use href="#icon-clock"/></svg>
+            <span>+ Manual</span>
+          </button>
+        </div>
+
+        <div class="punch-status-toast" id="punchStatusToast" role="status" hidden></div>
+
+        <!-- Optional Manual Entry Form -->
+        <div class="punch-manual-panel" id="punchManualPanel" hidden>
+          <div class="punch-manual-title">Add Manual Punch Entry (IST)</div>
+          <div class="punch-manual-grid">
+            <div class="punch-field" style="margin-bottom:0;">
+              <label for="manualPunchDate">Date</label>
+              <input type="date" id="manualPunchDate">
+            </div>
+            <div class="punch-field" style="margin-bottom:0;">
+              <label for="manualPunchIn">Punch In</label>
+              <input type="time" id="manualPunchIn">
+            </div>
+            <div class="punch-field" style="margin-bottom:0;">
+              <label for="manualPunchOut">Punch Out</label>
+              <input type="time" id="manualPunchOut">
+            </div>
+          </div>
+          <div class="punch-field" style="margin-bottom:0;">
+            <label for="manualPunchNote">Note (Optional)</label>
+            <input type="text" id="manualPunchNote" maxlength="60" placeholder="e.g. Morning shift, overtime...">
+          </div>
+          <div class="punch-manual-actions">
+            <button class="punch-cancel-btn" type="button" onclick="togglePunchManualPanel(false)">Cancel</button>
+            <button class="punch-save-btn" type="button" onclick="saveManualPunchEntry()">Save Entry</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- KPI Summary Strip -->
+      <div class="punch-kpi-grid">
+        <div class="punch-kpi-tile green">
+          <div class="punch-kpi-label">Today</div>
+          <div class="punch-kpi-val" id="punchKpiToday">0h 00m</div>
+        </div>
+        <div class="punch-kpi-tile indigo">
+          <div class="punch-kpi-label">This Month</div>
+          <div class="punch-kpi-val" id="punchKpiMonth">0h 00m</div>
+        </div>
+        <div class="punch-kpi-tile rose">
+          <div class="punch-kpi-label">Sessions</div>
+          <div class="punch-kpi-val" id="punchKpiCount">0</div>
+        </div>
+      </div>
+
+      <!-- History Table -->
+      <div class="punch-card">
+        <div class="punch-card-head">
+          <div class="punch-card-title">
+            <span class="punch-title-badge"><svg class="button-icon"><use href="#icon-clock"/></svg></span>
+            <span>Punch History</span>
+          </div>
+          <input class="punch-month-input no-print" type="month" id="punchHistoryMonth" onchange="renderPunchView()">
+        </div>
+        <div class="punch-table-wrap">
+          <table class="punch-table">
+            <thead>
+              <tr>
+                <th>Date</th>
+                <th>Punch In</th>
+                <th>Punch Out</th>
+                <th>Duration</th>
+                <th>Status</th>
+                <th class="no-print">Del</th>
+              </tr>
+            </thead>
+            <tbody id="punchHistoryRows"></tbody>
+            <tfoot id="punchHistoryFoot"></tfoot>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- FULL-SCREEN PUNCH ALL DATA REPORT -->
+<section class="punch-screen report-layer" id="punchReportView" aria-label="Punch In Out All Data Report">
+  <div class="punch-header">
+    <div class="punch-header-inner">
+      <div class="punch-header-left">
+        <button class="profile-back-btn no-print" type="button" onclick="closePunchReportView()" title="Back to Punch screen" aria-label="Back to Punch screen">←</button>
+        <div style="min-width:0;">
+          <div class="punch-header-title">All Data Report</div>
+          <div class="punch-header-sub">All Workers • Punch In / Out (IST)</div>
+        </div>
+      </div>
+      <div class="punch-fmt-toggle no-print" role="group" aria-label="Time format">
+        <button class="punch-fmt-btn active" id="punchRepFmt12Btn" type="button" onclick="setPunchTimeFormat('12')">12h</button>
+        <button class="punch-fmt-btn" id="punchRepFmt24Btn" type="button" onclick="setPunchTimeFormat('24')">24h</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="punch-body">
+    <div class="punch-inner">
+      <!-- Filter Bar -->
+      <div class="punch-card punch-filter-card no-print">
+        <div class="punch-filter-grid">
+          <div class="punch-field" style="margin-bottom:0;">
+            <label for="punchRepWorkerFilter">Worker</label>
+            <select id="punchRepWorkerFilter" onchange="renderPunchReportView()"></select>
+          </div>
+          <div class="punch-field" style="margin-bottom:0;">
+            <label for="punchRepMonthFilter">Month (leave blank for All)</label>
+            <input type="month" id="punchRepMonthFilter" onchange="renderPunchReportView()">
+          </div>
+        </div>
+        <div class="punch-filter-actions">
+          <button class="punch-util-btn pdf" type="button" onclick="openPdfModal('punchReport')">
+            <svg class="button-icon"><use href="#icon-printer"/></svg>
+            <span>Print / PDF Report</span>
+          </button>
+          <button class="punch-util-btn manual" type="button" onclick="resetPunchReportFilters()">
+            <svg class="button-icon"><use href="#icon-reset"/></svg>
+            <span>Show All Data</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- KPI Summary -->
+      <div class="punch-kpi-grid four">
+        <div class="punch-kpi-tile">
+          <div class="punch-kpi-label">Total Logs</div>
+          <div class="punch-kpi-val" id="punchRepKpiLogs">0</div>
+        </div>
+        <div class="punch-kpi-tile green">
+          <div class="punch-kpi-label">Total Hours</div>
+          <div class="punch-kpi-val" id="punchRepKpiHours">0h 00m</div>
+        </div>
+        <div class="punch-kpi-tile indigo">
+          <div class="punch-kpi-label">Avg / Entry</div>
+          <div class="punch-kpi-val" id="punchRepKpiAvg">0h 00m</div>
+        </div>
+        <div class="punch-kpi-tile rose">
+          <div class="punch-kpi-label">Active Now</div>
+          <div class="punch-kpi-val" id="punchRepKpiActive">0</div>
+        </div>
+      </div>
+
+      <!-- All Data Table -->
+      <div class="punch-card">
+        <div class="punch-card-head">
+          <div class="punch-card-title">
+            <span class="punch-title-badge"><svg class="button-icon"><use href="#icon-report"/></svg></span>
+            <span id="punchRepTableTitle">All Punch Records (IST)</span>
+          </div>
+        </div>
+        <div class="punch-table-wrap">
+          <table class="punch-table">
+            <thead>
+              <tr>
+                <th>#</th>
+                <th>Date</th>
+                <th>Worker</th>
+                <th>Punch In</th>
+                <th>Punch Out</th>
+                <th>Duration</th>
+                <th>Status</th>
+                <th class="no-print">Del</th>
+              </tr>
+            </thead>
+            <tbody id="punchRepRows"></tbody>
+            <tfoot id="punchRepFoot"></tfoot>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
 <div class="pdf-modal no-print" id="pdfOptionsDialog" role="dialog" aria-modal="true" aria-labelledby="pdfModalTitle" onclick="if(event.target===this) closePdfModal()">
   <div class="pdf-modal-card">
     <div class="pdf-modal-head">
@@ -2618,6 +3532,7 @@ function updateQuickWorkerLabel() {
   const wName = w && w.name ? w.name : `Worker ${(idx >= 0 ? idx : 0) + 1}`;
   const wCard = w && w.card ? ` • ID:${w.card}` : '';
   pill.innerText = `${pos} — ${wName}${wCard}`;
+  if (typeof updateMainPunchBadge === 'function') updateMainPunchBadge();
 }
 
 function stepWorker(delta) {
@@ -3307,12 +4222,20 @@ function setPdfModalStatus(message, kind = '') {
 function openPdfModal(mode) {
   closeDrawer();
   const isReportOpen = document.getElementById('reportView').style.display === 'flex';
-  activePdfMode = mode || (isReportOpen ? 'report' : 'card');
+  const isPunchReportOpen = document.getElementById('punchReportView')?.classList.contains('open');
+  const isPunchOpen = document.getElementById('punchView')?.classList.contains('open');
+  activePdfMode = mode || (isPunchReportOpen ? 'punchReport' : isPunchOpen ? 'punch' : isReportOpen ? 'report' : 'card');
   const sub = document.getElementById('pdfModalSub');
   if (sub) {
-    sub.textContent = activePdfMode === 'report'
-      ? 'Download the all-workers monthly salary sheet as an A4 Landscape PDF or print directly.'
-      : 'Download the current attendance card as a clean A4 PDF file or print directly.';
+    if (activePdfMode === 'punchReport') {
+      sub.textContent = 'Download the Punch In / Out All Data Report as an A4 Landscape PDF or print directly.';
+    } else if (activePdfMode === 'punch') {
+      sub.textContent = 'Download this worker’s Punch In / Out IST time sheet as an A4 PDF or print directly.';
+    } else if (activePdfMode === 'report') {
+      sub.textContent = 'Download the all-workers monthly salary sheet as an A4 Landscape PDF or print directly.';
+    } else {
+      sub.textContent = 'Download the current attendance card as a clean A4 PDF file or print directly.';
+    }
   }
   const inIframe = (() => {
     try { return window.self !== window.top; } catch { return true; }
@@ -3330,12 +4253,19 @@ function closePdfModal() {
 function directPrintPage() {
   closePdfModal();
   closeDrawer();
+  document.body.classList.remove('printing-punch', 'printing-punch-report');
+  if (activePdfMode === 'punch') document.body.classList.add('printing-punch');
+  else if (activePdfMode === 'punchReport') document.body.classList.add('printing-punch-report');
   try {
     window.print();
   } catch (err) {
     console.error('Direct print failed:', err);
     openPdfModal(activePdfMode);
     setPdfModalStatus('Print dialog could not open in this browser. Please click "Download PDF".', 'err');
+  } finally {
+    setTimeout(() => {
+      document.body.classList.remove('printing-punch', 'printing-punch-report');
+    }, 300);
   }
 }
 
@@ -3766,16 +4696,39 @@ function downloadCurrentPdf() {
   if (btn) btn.disabled = true;
   setPdfModalStatus('Generating PDF…');
   try {
-    const isReport = activePdfMode === 'report';
-    const canvas = isReport ? renderMonthlyReportCanvas() : renderAttendanceCardCanvas();
-    const pdfBlob = buildPdfBlobFromCanvas(canvas, isReport);
     const compSlug = (appState.company.name || 'Attendance').trim().replace(/[^\w.-]+/g, '_');
-    const monthSlug = (isReport ? (document.getElementById('repMonthPicker')?.value || appState.selectedMonth) : appState.selectedMonth) || 'month';
-    const w = getCurrentWorker();
-    const workerSlug = (w && w.name ? w.name : 'worker').trim().replace(/[^\w.-]+/g, '_');
-    const fileName = isReport
-      ? `${compSlug}_Salary_Report_${monthSlug}.pdf`
-      : `${compSlug}_${workerSlug}_${monthSlug}.pdf`;
+    let canvas;
+    let isLandscape = false;
+    let fileName;
+
+    if (activePdfMode === 'punchReport') {
+      canvas = renderPunchReportCanvas();
+      isLandscape = true;
+      const monthVal = document.getElementById('punchRepMonthFilter')?.value || 'All';
+      fileName = `${compSlug}_Punch_All_Data_${monthVal}.pdf`;
+    } else if (activePdfMode === 'punch') {
+      canvas = renderPunchCardCanvas();
+      isLandscape = false;
+      const wId = document.getElementById('punchWorkerSelect')?.value || appState.selectedWorkerId;
+      const wObj = appState.workers.find(item => item.id === wId);
+      const wSlug = (wObj && wObj.name ? wObj.name : 'worker').trim().replace(/[^\w.-]+/g, '_');
+      const mVal = document.getElementById('punchHistoryMonth')?.value || getIstDateStr().slice(0, 7);
+      fileName = `${compSlug}_Punch_${wSlug}_${mVal}.pdf`;
+    } else if (activePdfMode === 'report') {
+      canvas = renderMonthlyReportCanvas();
+      isLandscape = true;
+      const monthSlug = document.getElementById('repMonthPicker')?.value || appState.selectedMonth || 'month';
+      fileName = `${compSlug}_Salary_Report_${monthSlug}.pdf`;
+    } else {
+      canvas = renderAttendanceCardCanvas();
+      isLandscape = false;
+      const w = getCurrentWorker();
+      const workerSlug = (w && w.name ? w.name : 'worker').trim().replace(/[^\w.-]+/g, '_');
+      const monthSlug = appState.selectedMonth || 'month';
+      fileName = `${compSlug}_${workerSlug}_${monthSlug}.pdf`;
+    }
+
+    const pdfBlob = buildPdfBlobFromCanvas(canvas, isLandscape);
     triggerBlobDownload(pdfBlob, fileName);
     setPdfModalStatus(`✓ ${fileName} downloaded.`, 'ok');
   } catch (err) {
@@ -3785,6 +4738,962 @@ function downloadCurrentPdf() {
     if (btn) btn.disabled = false;
   }
 }
+
+/* ==================== PUNCH IN / PUNCH OUT (IST 12h/24h) ==================== */
+const PUNCH_LOGS_KEY = 'self_attendance_punch_logs_v1';
+const PUNCH_FMT_KEY = 'self_attendance_time_format_v1';
+const IST_TZ = 'Asia/Kolkata';
+
+let punchClockTimer = null;
+let punchToastTimer = null;
+let punchTimeFormat = '12';
+try {
+  const savedFmt = localStorage.getItem(PUNCH_FMT_KEY);
+  if (savedFmt === '24' || savedFmt === '12') punchTimeFormat = savedFmt;
+} catch (_) {}
+
+function getPunchLogs() {
+  try {
+    const raw = localStorage.getItem(PUNCH_LOGS_KEY);
+    if (!raw) return [];
+    const parsed = JSON.parse(raw);
+    return Array.isArray(parsed) ? parsed.filter(item => item && typeof item.id === 'string' && typeof item.inTs === 'number') : [];
+  } catch (_) {
+    return [];
+  }
+}
+
+function savePunchLogs(logs) {
+  try {
+    localStorage.setItem(PUNCH_LOGS_KEY, JSON.stringify(logs));
+  } catch (err) {
+    console.error('Could not save punch logs:', err);
+  }
+  updateMainPunchBadge();
+}
+
+function getIstDateStr(ts = Date.now()) {
+  const parts = new Intl.DateTimeFormat('en-CA', {
+    timeZone: IST_TZ,
+    year: 'numeric',
+    month: '2-digit',
+    day: '2-digit'
+  }).formatToParts(new Date(ts));
+  const map = {};
+  parts.forEach(p => { map[p.type] = p.value; });
+  return `${map.year}-${map.month}-${map.day}`;
+}
+
+function formatIstTime(ts, includeSeconds = false, fmt = punchTimeFormat) {
+  if (ts === null || ts === undefined || !Number.isFinite(ts)) return '—';
+  const options = {
+    timeZone: IST_TZ,
+    hour: '2-digit',
+    minute: '2-digit',
+    hour12: fmt === '12'
+  };
+  if (includeSeconds) options.second = '2-digit';
+  return new Intl.DateTimeFormat('en-IN', options).format(new Date(ts)).toUpperCase();
+}
+
+function formatIstDateDisplay(dateStr) {
+  if (!dateStr || !/^\d{4}-\d{2}-\d{2}$/.test(dateStr)) return dateStr || '—';
+  const dt = new Date(`${dateStr}T12:00:00+05:30`);
+  return new Intl.DateTimeFormat('en-IN', {
+    timeZone: IST_TZ,
+    day: '2-digit',
+    month: 'short',
+    year: 'numeric'
+  }).format(dt);
+}
+
+function formatIstWeekday(dateStr) {
+  if (!dateStr || !/^\d{4}-\d{2}-\d{2}$/.test(dateStr)) return '';
+  const dt = new Date(`${dateStr}T12:00:00+05:30`);
+  return new Intl.DateTimeFormat('en-IN', {
+    timeZone: IST_TZ,
+    weekday: 'short'
+  }).format(dt);
+}
+
+function formatIstFullDate(ts = Date.now()) {
+  return new Intl.DateTimeFormat('en-IN', {
+    timeZone: IST_TZ,
+    weekday: 'long',
+    day: '2-digit',
+    month: 'long',
+    year: 'numeric'
+  }).format(new Date(ts));
+}
+
+function formatDurationMs(ms, includeSeconds = false) {
+  const safe = Math.max(0, Math.floor(ms / 1000));
+  const hrs = Math.floor(safe / 3600);
+  const mins = Math.floor((safe % 3600) / 60);
+  const secs = safe % 60;
+  if (includeSeconds) {
+    return `${String(hrs).padStart(2, '0')}h ${String(mins).padStart(2, '0')}m ${String(secs).padStart(2, '0')}s`;
+  }
+  return `${hrs}h ${String(mins).padStart(2, '0')}m`;
+}
+
+function getWorkerDisplayName(workerId, fallbackName = '') {
+  const w = (appState.workers || []).find(item => item.id === workerId);
+  if (w && w.name) return w.name;
+  if (fallbackName) return fallbackName;
+  const idx = (appState.workers || []).findIndex(item => item.id === workerId);
+  return idx >= 0 ? `Worker ${idx + 1}` : 'Worker';
+}
+
+function parseIstDateTimeToMs(dateStr, timeStr) {
+  if (!dateStr || !timeStr) return null;
+  const parsed = Date.parse(`${dateStr}T${timeStr}:00+05:30`);
+  return Number.isFinite(parsed) ? parsed : null;
+}
+
+function showPunchToast(message, isErr = false) {
+  const el = document.getElementById('punchStatusToast');
+  if (!el) return;
+  el.textContent = message;
+  el.classList.toggle('err', isErr);
+  el.hidden = false;
+  clearTimeout(punchToastTimer);
+  punchToastTimer = setTimeout(() => { el.hidden = true; }, 3500);
+}
+
+function syncPunchFormatButtons() {
+  const is12 = punchTimeFormat === '12';
+  ['punchFmt12Btn', 'punchRepFmt12Btn'].forEach(id => {
+    document.getElementById(id)?.classList.toggle('active', is12);
+  });
+  ['punchFmt24Btn', 'punchRepFmt24Btn'].forEach(id => {
+    document.getElementById(id)?.classList.toggle('active', !is12);
+  });
+}
+
+function setPunchTimeFormat(fmt) {
+  punchTimeFormat = fmt === '24' ? '24' : '12';
+  try { localStorage.setItem(PUNCH_FMT_KEY, punchTimeFormat); } catch (_) {}
+  syncPunchFormatButtons();
+  updatePunchLiveClock();
+  if (document.getElementById('punchView')?.classList.contains('open')) {
+    renderPunchView();
+  }
+  if (document.getElementById('punchReportView')?.classList.contains('open')) {
+    renderPunchReportView();
+  }
+}
+
+function populatePunchWorkerSelects() {
+  const select = document.getElementById('punchWorkerSelect');
+  const repSelect = document.getElementById('punchRepWorkerFilter');
+  const workers = appState.workers || [];
+
+  if (select) {
+    const prev = select.value || appState.selectedWorkerId;
+    select.replaceChildren();
+    workers.forEach((w, idx) => {
+      const opt = document.createElement('option');
+      opt.value = w.id;
+      opt.textContent = w.name ? `${w.name}${w.card ? ` (${w.card})` : ''}` : `Worker ${idx + 1}`;
+      select.appendChild(opt);
+    });
+    if (workers.some(w => w.id === prev)) select.value = prev;
+    else if (workers.some(w => w.id === appState.selectedWorkerId)) select.value = appState.selectedWorkerId;
+  }
+
+  if (repSelect) {
+    const prev = repSelect.value || 'ALL';
+    repSelect.replaceChildren();
+    const allOpt = document.createElement('option');
+    allOpt.value = 'ALL';
+    allOpt.textContent = 'All Workers';
+    repSelect.appendChild(allOpt);
+    workers.forEach((w, idx) => {
+      const opt = document.createElement('option');
+      opt.value = w.id;
+      opt.textContent = w.name ? `${w.name}${w.card ? ` (${w.card})` : ''}` : `Worker ${idx + 1}`;
+      repSelect.appendChild(opt);
+    });
+    if (prev === 'ALL' || workers.some(w => w.id === prev)) repSelect.value = prev;
+    else repSelect.value = 'ALL';
+  }
+}
+
+function getActiveSessionForWorker(workerId, logs = getPunchLogs()) {
+  const openLogs = logs.filter(l => l.workerId === workerId && !l.outTs);
+  if (!openLogs.length) return null;
+  openLogs.sort((a, b) => b.inTs - a.inTs);
+  return openLogs[0];
+}
+
+function updateMainPunchBadge() {
+  const btn = document.getElementById('mainPunchBtn');
+  if (!btn) return;
+  const active = getActiveSessionForWorker(appState.selectedWorkerId);
+  btn.classList.toggle('is-active', Boolean(active));
+}
+
+function updatePunchLiveClock() {
+  const timeEl = document.getElementById('punchLiveTime');
+  const dateEl = document.getElementById('punchLiveDate');
+  const banner = document.getElementById('punchSessionBanner');
+  if (!timeEl || !dateEl) return;
+
+  const now = Date.now();
+  timeEl.textContent = formatIstTime(now, true, punchTimeFormat);
+  dateEl.textContent = formatIstFullDate(now);
+
+  if (banner) {
+    const workerId = document.getElementById('punchWorkerSelect')?.value || appState.selectedWorkerId;
+    const active = getActiveSessionForWorker(workerId);
+    if (active) {
+      banner.classList.add('is-in');
+      banner.textContent = `Punched In at ${formatIstTime(active.inTs, false)} • ${formatDurationMs(now - active.inTs, true)}`;
+    } else {
+      banner.classList.remove('is-in');
+      banner.textContent = 'Ready to Punch In';
+    }
+  }
+}
+
+function startPunchClock() {
+  stopPunchClock();
+  updatePunchLiveClock();
+  punchClockTimer = setInterval(updatePunchLiveClock, 1000);
+}
+
+function stopPunchClock() {
+  if (punchClockTimer) {
+    clearInterval(punchClockTimer);
+    punchClockTimer = null;
+  }
+}
+
+function openPunchView() {
+  populatePunchWorkerSelects();
+  syncPunchFormatButtons();
+  const monthInput = document.getElementById('punchHistoryMonth');
+  if (monthInput && !monthInput.value) {
+    monthInput.value = getIstDateStr().slice(0, 7);
+  }
+  const manualDate = document.getElementById('manualPunchDate');
+  if (manualDate && !manualDate.value) {
+    manualDate.value = getIstDateStr();
+  }
+  document.getElementById('punchView')?.classList.add('open');
+  renderPunchView();
+  startPunchClock();
+}
+
+function closePunchView() {
+  document.getElementById('punchView')?.classList.remove('open');
+  if (!document.getElementById('punchReportView')?.classList.contains('open')) {
+    stopPunchClock();
+  }
+  updateMainPunchBadge();
+}
+
+function onPunchWorkerChange() {
+  renderPunchView();
+  updatePunchLiveClock();
+}
+
+function handlePunchIn() {
+  const workerId = document.getElementById('punchWorkerSelect')?.value || appState.selectedWorkerId;
+  const logs = getPunchLogs();
+  if (getActiveSessionForWorker(workerId, logs)) {
+    showPunchToast('Already punched in. Please Punch Out first.', true);
+    return;
+  }
+  const now = Date.now();
+  const entry = {
+    id: `p_${now}_${Math.random().toString(36).slice(2, 6)}`,
+    workerId,
+    workerName: getWorkerDisplayName(workerId),
+    date: getIstDateStr(now),
+    inTs: now,
+    outTs: null,
+    manual: false,
+    note: ''
+  };
+  logs.push(entry);
+  savePunchLogs(logs);
+  const monthInput = document.getElementById('punchHistoryMonth');
+  if (monthInput) monthInput.value = entry.date.slice(0, 7);
+  renderPunchView();
+  updatePunchLiveClock();
+  showPunchToast(`✓ Punched In at ${formatIstTime(now, false)} IST`);
+}
+
+function handlePunchOut() {
+  const workerId = document.getElementById('punchWorkerSelect')?.value || appState.selectedWorkerId;
+  const logs = getPunchLogs();
+  const active = getActiveSessionForWorker(workerId, logs);
+  if (!active) {
+    showPunchToast('No active Punch In found.', true);
+    return;
+  }
+  const now = Date.now();
+  active.outTs = Math.max(now, active.inTs + 1000);
+  savePunchLogs(logs);
+  renderPunchView();
+  updatePunchLiveClock();
+  showPunchToast(`✓ Punched Out at ${formatIstTime(active.outTs, false)} IST • ${formatDurationMs(active.outTs - active.inTs)}`);
+}
+
+function togglePunchManualPanel(forceState) {
+  const panel = document.getElementById('punchManualPanel');
+  if (!panel) return;
+  const nextHidden = typeof forceState === 'boolean' ? !forceState : !panel.hidden;
+  panel.hidden = nextHidden;
+  if (!nextHidden) {
+    const manualDate = document.getElementById('manualPunchDate');
+    if (manualDate && !manualDate.value) manualDate.value = getIstDateStr();
+  }
+}
+
+function saveManualPunchEntry() {
+  const workerId = document.getElementById('punchWorkerSelect')?.value || appState.selectedWorkerId;
+  const dateStr = document.getElementById('manualPunchDate')?.value || '';
+  const inTime = document.getElementById('manualPunchIn')?.value || '';
+  const outTime = document.getElementById('manualPunchOut')?.value || '';
+  const note = (document.getElementById('manualPunchNote')?.value || '').trim();
+
+  if (!dateStr || !inTime) {
+    showPunchToast('Please enter Date and Punch In time.', true);
+    return;
+  }
+  const inTs = parseIstDateTimeToMs(dateStr, inTime);
+  if (!inTs) {
+    showPunchToast('Invalid date or Punch In time.', true);
+    return;
+  }
+  let outTs = null;
+  if (outTime) {
+    outTs = parseIstDateTimeToMs(dateStr, outTime);
+    if (!outTs || outTs <= inTs) {
+      showPunchToast('Punch Out time must be after Punch In time.', true);
+      return;
+    }
+  }
+
+  const logs = getPunchLogs();
+  logs.push({
+    id: `p_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
+    workerId,
+    workerName: getWorkerDisplayName(workerId),
+    date: dateStr,
+    inTs,
+    outTs,
+    manual: true,
+    note
+  });
+  savePunchLogs(logs);
+  const monthInput = document.getElementById('punchHistoryMonth');
+  if (monthInput) monthInput.value = dateStr.slice(0, 7);
+  document.getElementById('manualPunchIn').value = '';
+  document.getElementById('manualPunchOut').value = '';
+  document.getElementById('manualPunchNote').value = '';
+  togglePunchManualPanel(false);
+  renderPunchView();
+  updatePunchLiveClock();
+  showPunchToast('✓ Manual punch entry saved.');
+}
+
+function deletePunchEntry(entryId) {
+  if (!confirm('Delete this punch entry?')) return;
+  const logs = getPunchLogs().filter(item => item.id !== entryId);
+  savePunchLogs(logs);
+  renderPunchView();
+  if (document.getElementById('punchReportView')?.classList.contains('open')) {
+    renderPunchReportView();
+  }
+  updatePunchLiveClock();
+}
+
+function renderPunchView() {
+  const workerId = document.getElementById('punchWorkerSelect')?.value || appState.selectedWorkerId;
+  const monthVal = document.getElementById('punchHistoryMonth')?.value || getIstDateStr().slice(0, 7);
+  const todayStr = getIstDateStr();
+  const logs = getPunchLogs();
+  const active = getActiveSessionForWorker(workerId, logs);
+
+  const inBtn = document.getElementById('punchInBtn');
+  const outBtn = document.getElementById('punchOutBtn');
+  const inSub = document.getElementById('punchInSub');
+  const outSub = document.getElementById('punchOutSub');
+  if (inBtn) inBtn.disabled = Boolean(active);
+  if (outBtn) outBtn.disabled = !active;
+  if (inSub) inSub.textContent = active ? `In: ${formatIstTime(active.inTs, false)}` : 'Start shift (IST)';
+  if (outSub) outSub.textContent = active ? 'Tap to end shift' : 'End shift (IST)';
+
+  const workerLogs = logs.filter(l => l.workerId === workerId);
+  const todayMs = workerLogs
+    .filter(l => l.date === todayStr)
+    .reduce((sum, l) => sum + ((l.outTs || Date.now()) - l.inTs), 0);
+
+  const monthLogs = workerLogs
+    .filter(l => (l.date || '').startsWith(monthVal))
+    .sort((a, b) => b.inTs - a.inTs);
+
+  const monthMs = monthLogs.reduce((sum, l) => sum + (l.outTs ? (l.outTs - l.inTs) : 0), 0);
+
+  const kToday = document.getElementById('punchKpiToday');
+  const kMonth = document.getElementById('punchKpiMonth');
+  const kCount = document.getElementById('punchKpiCount');
+  if (kToday) kToday.textContent = formatDurationMs(todayMs);
+  if (kMonth) kMonth.textContent = formatDurationMs(monthMs);
+  if (kCount) kCount.textContent = String(monthLogs.length);
+
+  const tbody = document.getElementById('punchHistoryRows');
+  const tfoot = document.getElementById('punchHistoryFoot');
+  if (!tbody || !tfoot) return;
+
+  if (!monthLogs.length) {
+    tbody.innerHTML = '<tr><td colspan="6" class="punch-empty">No punch records for this month yet. Tap <strong>Punch In</strong> to start.</td></tr>';
+    tfoot.innerHTML = '';
+    return;
+  }
+
+  const frag = document.createDocumentFragment();
+  monthLogs.forEach(item => {
+    const tr = document.createElement('tr');
+    const isActive = !item.outTs;
+    const durText = isActive ? 'Running…' : formatDurationMs(item.outTs - item.inTs);
+
+    const tdDate = document.createElement('td');
+    tdDate.textContent = `${formatIstDateDisplay(item.date)}`;
+    if (item.note) tdDate.title = item.note;
+
+    const tdIn = document.createElement('td');
+    tdIn.textContent = formatIstTime(item.inTs, false);
+
+    const tdOut = document.createElement('td');
+    tdOut.textContent = isActive ? '—' : formatIstTime(item.outTs, false);
+
+    const tdDur = document.createElement('td');
+    tdDur.style.fontWeight = '700';
+    tdDur.textContent = durText;
+
+    const tdStatus = document.createElement('td');
+    const badge = document.createElement('span');
+    badge.className = 'punch-pill ' + (isActive ? 'active' : item.manual ? 'manual' : 'done');
+    badge.textContent = isActive ? 'Active' : item.manual ? 'Manual' : 'Done';
+    tdStatus.appendChild(badge);
+
+    const tdDel = document.createElement('td');
+    tdDel.className = 'no-print';
+    const delBtn = document.createElement('button');
+    delBtn.type = 'button';
+    delBtn.className = 'punch-del-btn';
+    delBtn.textContent = '✕';
+    delBtn.title = 'Delete entry';
+    delBtn.setAttribute('aria-label', 'Delete entry');
+    delBtn.onclick = () => deletePunchEntry(item.id);
+    tdDel.appendChild(delBtn);
+
+    tr.append(tdDate, tdIn, tdOut, tdDur, tdStatus, tdDel);
+    frag.appendChild(tr);
+  });
+  tbody.replaceChildren(frag);
+
+  tfoot.innerHTML = `<tr><td colspan="3">Total Completed Hours (${monthVal})</td><td colspan="3">${formatDurationMs(monthMs)}</td></tr>`;
+}
+
+function openPunchReportView() {
+  populatePunchWorkerSelects();
+  syncPunchFormatButtons();
+  document.getElementById('punchReportView')?.classList.add('open');
+  renderPunchReportView();
+}
+
+function closePunchReportView() {
+  document.getElementById('punchReportView')?.classList.remove('open');
+  if (!document.getElementById('punchView')?.classList.contains('open')) {
+    stopPunchClock();
+  }
+}
+
+function resetPunchReportFilters() {
+  const wf = document.getElementById('punchRepWorkerFilter');
+  const mf = document.getElementById('punchRepMonthFilter');
+  if (wf) wf.value = 'ALL';
+  if (mf) mf.value = '';
+  renderPunchReportView();
+}
+
+function getFilteredPunchReportLogs() {
+  const wf = document.getElementById('punchRepWorkerFilter')?.value || 'ALL';
+  const mf = document.getElementById('punchRepMonthFilter')?.value || '';
+  return getPunchLogs()
+    .filter(item => (wf === 'ALL' || item.workerId === wf) && (!mf || (item.date || '').startsWith(mf)))
+    .sort((a, b) => b.inTs - a.inTs);
+}
+
+function renderPunchReportView() {
+  const filtered = getFilteredPunchReportLogs();
+  const completed = filtered.filter(l => l.outTs);
+  const totalMs = completed.reduce((sum, l) => sum + (l.outTs - l.inTs), 0);
+  const avgMs = completed.length ? Math.round(totalMs / completed.length) : 0;
+  const activeCount = filtered.filter(l => !l.outTs).length;
+
+  const kLogs = document.getElementById('punchRepKpiLogs');
+  const kHours = document.getElementById('punchRepKpiHours');
+  const kAvg = document.getElementById('punchRepKpiAvg');
+  const kActive = document.getElementById('punchRepKpiActive');
+  if (kLogs) kLogs.textContent = String(filtered.length);
+  if (kHours) kHours.textContent = formatDurationMs(totalMs);
+  if (kAvg) kAvg.textContent = formatDurationMs(avgMs);
+  if (kActive) kActive.textContent = String(activeCount);
+
+  const tbody = document.getElementById('punchRepRows');
+  const tfoot = document.getElementById('punchRepFoot');
+  const titleEl = document.getElementById('punchRepTableTitle');
+  if (titleEl) {
+    const mf = document.getElementById('punchRepMonthFilter')?.value || '';
+    titleEl.textContent = mf ? `Punch Records — ${mf} (IST)` : 'All Punch Records (IST)';
+  }
+  if (!tbody || !tfoot) return;
+
+  if (!filtered.length) {
+    tbody.innerHTML = '<tr><td colspan="8" class="punch-empty">No matching punch records found.</td></tr>';
+    tfoot.innerHTML = '';
+    return;
+  }
+
+  const frag = document.createDocumentFragment();
+  filtered.forEach((item, idx) => {
+    const tr = document.createElement('tr');
+    const isActive = !item.outTs;
+    const tdIdx = document.createElement('td');
+    tdIdx.textContent = String(idx + 1);
+
+    const tdDate = document.createElement('td');
+    tdDate.textContent = formatIstDateDisplay(item.date);
+
+    const tdWorker = document.createElement('td');
+    tdWorker.style.fontWeight = '700';
+    tdWorker.style.textAlign = 'left';
+    tdWorker.textContent = getWorkerDisplayName(item.workerId, item.workerName);
+
+    const tdIn = document.createElement('td');
+    tdIn.textContent = formatIstTime(item.inTs, false);
+
+    const tdOut = document.createElement('td');
+    tdOut.textContent = isActive ? '—' : formatIstTime(item.outTs, false);
+
+    const tdDur = document.createElement('td');
+    tdDur.style.fontWeight = '700';
+    tdDur.textContent = isActive ? 'Running…' : formatDurationMs(item.outTs - item.inTs);
+
+    const tdStatus = document.createElement('td');
+    const badge = document.createElement('span');
+    badge.className = 'punch-pill ' + (isActive ? 'active' : item.manual ? 'manual' : 'done');
+    badge.textContent = isActive ? 'Active' : item.manual ? 'Manual' : 'Done';
+    tdStatus.appendChild(badge);
+
+    const tdDel = document.createElement('td');
+    tdDel.className = 'no-print';
+    const delBtn = document.createElement('button');
+    delBtn.type = 'button';
+    delBtn.className = 'punch-del-btn';
+    delBtn.textContent = '✕';
+    delBtn.title = 'Delete entry';
+    delBtn.setAttribute('aria-label', 'Delete entry');
+    delBtn.onclick = () => deletePunchEntry(item.id);
+    tdDel.appendChild(delBtn);
+
+    tr.append(tdIdx, tdDate, tdWorker, tdIn, tdOut, tdDur, tdStatus, tdDel);
+    frag.appendChild(tr);
+  });
+  tbody.replaceChildren(frag);
+
+  tfoot.innerHTML = `<tr><td colspan="5">Grand Total Worked Hours (${completed.length} completed)</td><td colspan="3">${formatDurationMs(totalMs)}</td></tr>`;
+}
+
+function renderPunchCardCanvas() {
+  const W = 1240;
+  const H = 1754;
+  const canvas = document.createElement('canvas');
+  canvas.width = W;
+  canvas.height = H;
+  const ctx = canvas.getContext('2d');
+
+  ctx.fillStyle = '#ffffff';
+  ctx.fillRect(0, 0, W, H);
+
+  const compName = appState.company.name || 'Kgshankar Attendance Card';
+  const compAddr = appState.company.address || '';
+  const authSign = appState.company.authSign || '';
+  const workerId = document.getElementById('punchWorkerSelect')?.value || appState.selectedWorkerId;
+  const workerObj = (appState.workers || []).find(w => w.id === workerId);
+  const workerName = getWorkerDisplayName(workerId);
+  const workerCard = workerObj?.card || '-';
+  const monthVal = document.getElementById('punchHistoryMonth')?.value || getIstDateStr().slice(0, 7);
+
+  const rows = getPunchLogs()
+    .filter(l => l.workerId === workerId && (l.date || '').startsWith(monthVal))
+    .sort((a, b) => a.inTs - b.inTs);
+
+  const completed = rows.filter(l => l.outTs);
+  const totalMs = completed.reduce((sum, l) => sum + (l.outTs - l.inTs), 0);
+  const activeCount = rows.filter(l => !l.outTs).length;
+
+  // Header Banner
+  const hdrH = 152;
+  ctx.fillStyle = '#0f172a';
+  ctx.fillRect(0, 0, W, hdrH);
+  ctx.fillStyle = '#b03060';
+  ctx.fillRect(0, hdrH - 6, W, 6);
+
+  ctx.fillStyle = '#ffffff';
+  ctx.font = 'bold 38px Arial, sans-serif';
+  ctx.textAlign = 'left';
+  ctx.fillText(compName, 54, 62);
+  ctx.fillStyle = '#cbd5e1';
+  ctx.font = '20px Arial, sans-serif';
+  ctx.fillText(compAddr || 'Punch In / Out Time Sheet', 54, 98);
+  ctx.fillStyle = '#94a3b8';
+  ctx.font = 'bold 18px Arial, sans-serif';
+  ctx.fillText(`IST (Asia/Kolkata • UTC+5:30)  •  ${punchTimeFormat}-Hour Format`, 54, 130);
+
+  ctx.textAlign = 'right';
+  ctx.fillStyle = '#f43f5e';
+  ctx.font = 'bold 20px Arial, sans-serif';
+  ctx.fillText('PUNCH TIME SHEET', W - 54, 60);
+  ctx.fillStyle = '#e2e8f0';
+  ctx.font = 'bold 22px Arial, sans-serif';
+  ctx.fillText(monthVal, W - 54, 94);
+  ctx.fillStyle = '#94a3b8';
+  ctx.font = '16px Arial, sans-serif';
+  ctx.fillText(`Generated: ${formatIstDateDisplay(getIstDateStr())} ${formatIstTime(Date.now(), false)}`, W - 54, 126);
+
+  // Meta bar
+  const pad = 54;
+  ctx.fillStyle = '#f8fafc';
+  ctx.strokeStyle = '#cbd5e1';
+  ctx.lineWidth = 2;
+  ctx.fillRect(pad, 178, W - pad * 2, 68);
+  ctx.strokeRect(pad, 178, W - pad * 2, 68);
+  ctx.fillStyle = '#0f172a';
+  ctx.font = 'bold 22px Arial, sans-serif';
+  ctx.textAlign = 'left';
+  ctx.fillText(`Worker: ${workerName}`, pad + 24, 220);
+  ctx.textAlign = 'right';
+  ctx.fillText(`Card / ID: ${workerCard}`, W - pad - 24, 220);
+
+  // KPI strip
+  const kpis = [
+    { label: 'TOTAL SESSIONS', val: String(rows.length), color: '#0f172a' },
+    { label: 'TOTAL WORKED HOURS', val: formatDurationMs(totalMs), color: '#047857' },
+    { label: 'ACTIVE NOW', val: String(activeCount), color: '#be123c' }
+  ];
+  const kGap = 20;
+  const kW = (W - pad * 2 - kGap * 2) / 3;
+  kpis.forEach((k, i) => {
+    const x = pad + i * (kW + kGap);
+    ctx.fillStyle = '#f1f5f9';
+    ctx.fillRect(x, 268, kW, 88);
+    ctx.strokeStyle = '#cbd5e1';
+    ctx.strokeRect(x, 268, kW, 88);
+    ctx.fillStyle = '#64748b';
+    ctx.font = 'bold 16px Arial, sans-serif';
+    ctx.textAlign = 'center';
+    ctx.fillText(k.label, x + kW / 2, 300);
+    ctx.fillStyle = k.color;
+    ctx.font = 'bold 30px Arial, sans-serif';
+    ctx.fillText(k.val, x + kW / 2, 338);
+  });
+
+  // Table
+  const cols = [
+    { label: '#', w: 60 },
+    { label: 'Date', w: 185 },
+    { label: 'Day', w: 105 },
+    { label: 'Punch In (IST)', w: 205 },
+    { label: 'Punch Out (IST)', w: 205 },
+    { label: 'Duration', w: 165 },
+    { label: 'Status / Note', w: W - pad * 2 - (60 + 185 + 105 + 205 + 205 + 165) }
+  ];
+  let y = 382;
+  const hdrRowH = 48;
+  ctx.fillStyle = '#1e293b';
+  ctx.fillRect(pad, y, W - pad * 2, hdrRowH);
+  ctx.fillStyle = '#ffffff';
+  ctx.font = 'bold 19px Arial, sans-serif';
+  ctx.textAlign = 'center';
+  let cx = pad;
+  cols.forEach(c => {
+    ctx.fillText(c.label, cx + c.w / 2, y + 31);
+    cx += c.w;
+  });
+  y += hdrRowH;
+
+  const maxRows = 26;
+  const displayRows = rows.slice(0, maxRows);
+  const rowH = 42;
+  if (!displayRows.length) {
+    ctx.fillStyle = '#f8fafc';
+    ctx.fillRect(pad, y, W - pad * 2, 80);
+    ctx.strokeStyle = '#cbd5e1';
+    ctx.strokeRect(pad, y, W - pad * 2, 80);
+    ctx.fillStyle = '#64748b';
+    ctx.font = '22px Arial, sans-serif';
+    ctx.textAlign = 'center';
+    ctx.fillText('No Punch In / Out records found for this month.', W / 2, y + 48);
+    y += 80;
+  } else {
+    displayRows.forEach((item, idx) => {
+      ctx.fillStyle = idx % 2 === 0 ? '#ffffff' : '#f8fafc';
+      ctx.fillRect(pad, y, W - pad * 2, rowH);
+      ctx.strokeStyle = '#cbd5e1';
+      ctx.lineWidth = 1;
+      ctx.strokeRect(pad, y, W - pad * 2, rowH);
+
+      const vals = [
+        String(idx + 1),
+        formatIstDateDisplay(item.date),
+        formatIstWeekday(item.date),
+        formatIstTime(item.inTs, false),
+        item.outTs ? formatIstTime(item.outTs, false) : '—',
+        item.outTs ? formatDurationMs(item.outTs - item.inTs) : 'Running',
+        item.note ? `${item.manual ? 'Manual' : 'Done'} • ${item.note.slice(0, 14)}` : (item.outTs ? (item.manual ? 'Manual' : 'Done') : 'Active')
+      ];
+      cx = pad;
+      ctx.font = '18px Arial, sans-serif';
+      vals.forEach((val, ci) => {
+        ctx.fillStyle = ci === 5 ? '#047857' : '#0f172a';
+        if (ci === 5) ctx.font = 'bold 18px Arial, sans-serif';
+        else ctx.font = '18px Arial, sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText(val, cx + cols[ci].w / 2, y + 27);
+        cx += cols[ci].w;
+      });
+      y += rowH;
+    });
+  }
+
+  // Total Footer Row
+  ctx.fillStyle = '#fef3c7';
+  ctx.fillRect(pad, y, W - pad * 2, 50);
+  ctx.strokeStyle = '#94a3b8';
+  ctx.lineWidth = 1.5;
+  ctx.strokeRect(pad, y, W - pad * 2, 50);
+  ctx.fillStyle = '#0f172a';
+  ctx.font = 'bold 21px Arial, sans-serif';
+  ctx.textAlign = 'left';
+  ctx.fillText(`Total Worked Hours (${completed.length} completed)${rows.length > maxRows ? ` • Showing first ${maxRows} of ${rows.length}` : ''}`, pad + 20, y + 32);
+  ctx.textAlign = 'right';
+  ctx.fillText(formatDurationMs(totalMs), W - pad - 20, y + 32);
+
+  // Signatures
+  const signY = H - 120;
+  const drawSig = (val, label, xCenter) => {
+    ctx.strokeStyle = '#475569';
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.moveTo(xCenter - 140, signY);
+    ctx.lineTo(xCenter + 140, signY);
+    ctx.stroke();
+    if (val) {
+      ctx.fillStyle = '#1e293b';
+      ctx.font = 'italic 22px Georgia, serif';
+      ctx.textAlign = 'center';
+      ctx.fillText(val, xCenter, signY - 12);
+    }
+    ctx.fillStyle = '#334155';
+    ctx.font = 'bold 18px Arial, sans-serif';
+    ctx.textAlign = 'center';
+    ctx.fillText(label, xCenter, signY + 32);
+  };
+  drawSig('', 'Worker Signature', W * 0.27);
+  drawSig(authSign, 'Authorized Signature', W * 0.73);
+
+  return canvas;
+}
+
+function renderPunchReportCanvas() {
+  const W = 1754;
+  const H = 1240;
+  const canvas = document.createElement('canvas');
+  canvas.width = W;
+  canvas.height = H;
+  const ctx = canvas.getContext('2d');
+
+  ctx.fillStyle = '#ffffff';
+  ctx.fillRect(0, 0, W, H);
+
+  const compName = appState.company.name || 'Kgshankar Attendance Card';
+  const authSign = appState.company.authSign || '';
+  const wf = document.getElementById('punchRepWorkerFilter')?.value || 'ALL';
+  const mf = document.getElementById('punchRepMonthFilter')?.value || '';
+  const workerFilterLabel = wf === 'ALL' ? 'All Workers' : getWorkerDisplayName(wf);
+  const monthFilterLabel = mf || 'All Months';
+
+  const rows = getFilteredPunchReportLogs();
+  const completed = rows.filter(l => l.outTs);
+  const totalMs = completed.reduce((sum, l) => sum + (l.outTs - l.inTs), 0);
+  const avgMs = completed.length ? Math.round(totalMs / completed.length) : 0;
+  const activeCount = rows.filter(l => !l.outTs).length;
+
+  // Header
+  const hdrH = 136;
+  ctx.fillStyle = '#0f172a';
+  ctx.fillRect(0, 0, W, hdrH);
+  ctx.fillStyle = '#b03060';
+  ctx.fillRect(0, hdrH - 6, W, 6);
+
+  ctx.fillStyle = '#ffffff';
+  ctx.font = 'bold 36px Arial, sans-serif';
+  ctx.textAlign = 'left';
+  ctx.fillText(compName, 54, 56);
+  ctx.fillStyle = '#cbd5e1';
+  ctx.font = '20px Arial, sans-serif';
+  ctx.fillText(`ALL DATA REPORT — PUNCH IN / OUT  •  Worker: ${workerFilterLabel}  •  Month: ${monthFilterLabel}`, 54, 96);
+
+  ctx.textAlign = 'right';
+  ctx.fillStyle = '#f43f5e';
+  ctx.font = 'bold 19px Arial, sans-serif';
+  ctx.fillText(`IST (UTC+5:30) • ${punchTimeFormat}-HOUR FORMAT`, W - 54, 56);
+  ctx.fillStyle = '#94a3b8';
+  ctx.font = '17px Arial, sans-serif';
+  ctx.fillText(`Generated: ${formatIstDateDisplay(getIstDateStr())} ${formatIstTime(Date.now(), false)}`, W - 54, 94);
+
+  const pad = 54;
+  // KPI strip
+  const kpis = [
+    { label: 'TOTAL LOGS', val: String(rows.length), color: '#0f172a' },
+    { label: 'TOTAL WORKED HOURS', val: formatDurationMs(totalMs), color: '#047857' },
+    { label: 'AVG / ENTRY', val: formatDurationMs(avgMs), color: '#4338ca' },
+    { label: 'ACTIVE NOW', val: String(activeCount), color: '#be123c' }
+  ];
+  const kGap = 20;
+  const kW = (W - pad * 2 - kGap * 3) / 4;
+  kpis.forEach((k, i) => {
+    const x = pad + i * (kW + kGap);
+    ctx.fillStyle = '#f1f5f9';
+    ctx.fillRect(x, 160, kW, 82);
+    ctx.strokeStyle = '#cbd5e1';
+    ctx.lineWidth = 2;
+    ctx.strokeRect(x, 160, kW, 82);
+    ctx.fillStyle = '#64748b';
+    ctx.font = 'bold 15px Arial, sans-serif';
+    ctx.textAlign = 'center';
+    ctx.fillText(k.label, x + kW / 2, 190);
+    ctx.fillStyle = k.color;
+    ctx.font = 'bold 28px Arial, sans-serif';
+    ctx.fillText(k.val, x + kW / 2, 227);
+  });
+
+  // Table
+  const cols = [
+    { label: '#', w: 70 },
+    { label: 'Date', w: 190 },
+    { label: 'Worker Name', w: 320 },
+    { label: 'Punch In (IST)', w: 215 },
+    { label: 'Punch Out (IST)', w: 215 },
+    { label: 'Duration', w: 170 },
+    { label: 'Status', w: 150 },
+    { label: 'Note', w: W - pad * 2 - (70 + 190 + 320 + 215 + 215 + 170 + 150) }
+  ];
+  let y = 266;
+  ctx.fillStyle = '#1e293b';
+  ctx.fillRect(pad, y, W - pad * 2, 46);
+  ctx.fillStyle = '#ffffff';
+  ctx.font = 'bold 18px Arial, sans-serif';
+  ctx.textAlign = 'center';
+  let cx = pad;
+  cols.forEach(c => {
+    ctx.fillText(c.label, cx + c.w / 2, y + 30);
+    cx += c.w;
+  });
+  y += 46;
+
+  const maxRows = 19;
+  const displayRows = rows.slice(0, maxRows);
+  const rowH = 38;
+  if (!displayRows.length) {
+    ctx.fillStyle = '#f8fafc';
+    ctx.fillRect(pad, y, W - pad * 2, 72);
+    ctx.strokeStyle = '#cbd5e1';
+    ctx.strokeRect(pad, y, W - pad * 2, 72);
+    ctx.fillStyle = '#64748b';
+    ctx.font = '22px Arial, sans-serif';
+    ctx.textAlign = 'center';
+    ctx.fillText('No matching Punch In / Out records found.', W / 2, y + 44);
+    y += 72;
+  } else {
+    displayRows.forEach((item, idx) => {
+      ctx.fillStyle = idx % 2 === 0 ? '#ffffff' : '#f8fafc';
+      ctx.fillRect(pad, y, W - pad * 2, rowH);
+      ctx.strokeStyle = '#cbd5e1';
+      ctx.lineWidth = 1;
+      ctx.strokeRect(pad, y, W - pad * 2, rowH);
+
+      const vals = [
+        String(idx + 1),
+        formatIstDateDisplay(item.date),
+        getWorkerDisplayName(item.workerId, item.workerName).slice(0, 24),
+        formatIstTime(item.inTs, false),
+        item.outTs ? formatIstTime(item.outTs, false) : '—',
+        item.outTs ? formatDurationMs(item.outTs - item.inTs) : 'Running',
+        item.outTs ? (item.manual ? 'Manual' : 'Done') : 'Active',
+        (item.note || '').slice(0, 22)
+      ];
+      cx = pad;
+      vals.forEach((val, ci) => {
+        ctx.fillStyle = ci === 5 ? '#047857' : '#0f172a';
+        ctx.font = (ci === 2 || ci === 5) ? 'bold 17px Arial, sans-serif' : '17px Arial, sans-serif';
+        ctx.textAlign = ci === 2 ? 'left' : 'center';
+        ctx.fillText(val, ci === 2 ? cx + 14 : cx + cols[ci].w / 2, y + 25);
+        cx += cols[ci].w;
+      });
+      y += rowH;
+    });
+  }
+
+  // Footer Totals
+  ctx.fillStyle = '#fef3c7';
+  ctx.fillRect(pad, y, W - pad * 2, 48);
+  ctx.strokeStyle = '#94a3b8';
+  ctx.lineWidth = 1.5;
+  ctx.strokeRect(pad, y, W - pad * 2, 48);
+  ctx.fillStyle = '#0f172a';
+  ctx.font = 'bold 21px Arial, sans-serif';
+  ctx.textAlign = 'left';
+  ctx.fillText(`Grand Total Worked Hours (${completed.length} completed)${rows.length > maxRows ? ` • Showing first ${maxRows} of ${rows.length}` : ''}`, pad + 20, y + 31);
+  ctx.textAlign = 'right';
+  ctx.fillText(formatDurationMs(totalMs), W - pad - 20, y + 31);
+
+  // Signatures
+  const signY = H - 86;
+  const drawSig = (val, label, xCenter) => {
+    ctx.strokeStyle = '#475569';
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.moveTo(xCenter - 150, signY);
+    ctx.lineTo(xCenter + 150, signY);
+    ctx.stroke();
+    if (val) {
+      ctx.fillStyle = '#1e293b';
+      ctx.font = 'italic 22px Georgia, serif';
+      ctx.textAlign = 'center';
+      ctx.fillText(val, xCenter, signY - 12);
+    }
+    ctx.fillStyle = '#334155';
+    ctx.font = 'bold 18px Arial, sans-serif';
+    ctx.textAlign = 'center';
+    ctx.fillText(label, xCenter, signY + 30);
+  };
+  drawSig('', 'Prepared By', W * 0.25);
+  drawSig(authSign, 'Authorized Signature', W * 0.75);
+
+  return canvas;
+}
+
+// Keep main screen live Punch dot in sync on boot
+updateMainPunchBadge();
 
 /* ==================== COMPANY & WATERMARK ==================== */
 function getLogoInitials(name) {
