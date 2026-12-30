@@ -3,6 +3,7 @@
 # Self-Attendance Pro (`Kgshankar Attendance Card`)
 
 [![Live Demo](https://img.shields.io/badge/Live_Demo-Open_App-2ea44f?style=for-the-badge&logo=githubpages&logoColor=white)](https://kgshankar876-ops.github.io/Self-Attendance-pro/)
+[![AI Studio Live](https://img.shields.io/badge/AI_Studio_Live-Open_App-1a73e8?style=for-the-badge&logo=google&logoColor=white)](https://kgshankar-attendance-card.ai.studio)
 [![Version](https://img.shields.io/badge/Version-v5.0-0f172a?style=for-the-badge&logo=semanticrelease&logoColor=white)](#features)
 [![Owner](https://img.shields.io/badge/Owner-kgshankar876--ops-181717?style=for-the-badge&logo=github&logoColor=white)](https://github.com/kgshankar876-ops)
 [![PWA](https://img.shields.io/badge/PWA-Offline_Ready-5a0fc8?style=for-the-badge&logo=pwa&logoColor=white)](#features)
@@ -20,6 +21,7 @@ A fast, clean, and offline-ready **Progressive Web App (PWA)** to manage daily w
 ## Live Demo
 
 - **Web App (GitHub Pages):** [https://kgshankar876-ops.github.io/Self-Attendance-pro/](https://kgshankar876-ops.github.io/Self-Attendance-pro/)
+- **AI Studio Live:** [![AI Studio Live](https://img.shields.io/badge/AI_Studio_Live-Open_App-1a73e8?style=flat-square&logo=google&logoColor=white)](https://kgshankar-attendance-card.ai.studio) — [https://kgshankar-attendance-card.ai.studio](https://kgshankar-attendance-card.ai.studio)
 
 ---
 
