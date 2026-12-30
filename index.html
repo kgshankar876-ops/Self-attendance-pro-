@@ -547,13 +547,13 @@
   .drawer-backdrop {
     position: fixed;
     inset: 0;
-    background: rgba(15, 23, 42, 0.45);
-    backdrop-filter: blur(2px);
-    -webkit-backdrop-filter: blur(2px);
+    background: rgba(15, 23, 42, 0.36);
+    backdrop-filter: blur(4px);
+    -webkit-backdrop-filter: blur(4px);
     z-index: 998;
     opacity: 0;
     pointer-events: none;
-    transition: opacity 0.22s ease;
+    transition: opacity 0.2s cubic-bezier(0.16, 1, 0.3, 1);
   }
   .drawer-backdrop.open {
     opacity: 1;
@@ -563,16 +563,15 @@
     position: fixed;
     top: 0;
     left: 0;
-    width: 78vw;
-    min-width: 264px;
-    max-width: 320px;
+    width: min(86vw, 336px);
+    min-width: 280px;
     height: 100dvh;
-    background: #eef2f6;
-    border-right: 1px solid rgba(15, 23, 42, 0.08);
-    box-shadow: 8px 0 32px rgba(15, 23, 42, 0.22);
+    background: #ffffff;
+    border-right: 1px solid #e2e8f0;
+    box-shadow: 16px 0 48px rgba(15, 23, 42, 0.14);
     z-index: 999;
-    transform: translateX(-105%);
-    transition: transform 0.26s cubic-bezier(0.22, 1, 0.36, 1);
+    transform: translateX(-104%);
+    transition: transform 0.24s cubic-bezier(0.16, 1, 0.3, 1);
     display: flex;
     flex-direction: column;
     overflow: hidden;
@@ -582,108 +581,164 @@
     transform: translateX(0);
   }
   .drawer-header {
-    background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
-    border-bottom: 2px solid #b03060;
-    padding: max(14px, env(safe-area-inset-top)) 14px 14px;
+    background: #ffffff;
+    border-bottom: 1px solid #f1f5f9;
+    padding: max(16px, env(safe-area-inset-top)) 16px 14px;
     display: flex;
     justify-content: space-between;
     align-items: center;
-    gap: 10px;
-    margin: 0;
+    gap: 12px;
     flex-shrink: 0;
-    box-shadow: 0 4px 14px rgba(15, 23, 42, 0.14);
+  }
+  .drawer-brand {
+    display: flex;
+    align-items: center;
+    gap: 11px;
+    min-width: 0;
+  }
+  .drawer-brand-mark {
+    width: 36px;
+    height: 36px;
+    border-radius: 10px;
+    background: #0f172a;
+    color: #ffffff;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    font-size: 13px;
+    font-weight: 800;
+    letter-spacing: -0.02em;
+  }
+  .drawer-brand-mark .button-icon {
+    width: 18px;
+    height: 18px;
+    stroke-width: 2.2;
   }
   .drawer-title-wrap {
     min-width: 0;
   }
   .drawer-title {
-    font-size: 15.5px;
+    font-size: 15px;
     font-weight: 700;
-    color: #fff;
-    letter-spacing: 0.2px;
+    color: #0f172a;
+    letter-spacing: -0.015em;
     line-height: 1.2;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
   }
   .drawer-subtitle {
-    font-size: 11px;
-    color: #94a3b8;
+    font-size: 11.5px;
+    font-weight: 500;
+    color: #64748b;
     margin-top: 2px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
   }
   .drawer-close {
-    width: 34px;
-    height: 34px;
-    border-radius: 9px;
-    border: 1px solid rgba(255, 255, 255, 0.18);
-    background: rgba(255, 255, 255, 0.08);
-    color: #fff;
+    width: 38px;
+    height: 38px;
+    border-radius: 10px;
+    border: 1px solid #e2e8f0;
+    background: #f8fafc;
+    color: #334155;
     font-size: 14px;
-    font-weight: 700;
+    font-weight: 600;
     display: inline-flex;
     align-items: center;
     justify-content: center;
     cursor: pointer;
     flex-shrink: 0;
     padding: 0;
-    transition: background 0.15s ease, transform 0.12s ease;
+    transition: background 0.16s ease, color 0.16s ease, border-color 0.16s ease, transform 0.12s ease;
   }
   .drawer-close:hover {
-    background: rgba(255, 255, 255, 0.2);
+    background: #f1f5f9;
+    border-color: #cbd5e1;
+    color: #0f172a;
   }
   .drawer-close:active {
-    transform: scale(0.94);
+    transform: scale(0.95);
+  }
+  .drawer-close:focus-visible,
+  .drawer-ctrl-btn:focus-visible,
+  .drawer-cal-day:focus-visible,
+  .drawer-cal-nav-btn:focus-visible,
+  .drawer-cal-today-btn:focus-visible {
+    outline: 2px solid #0f172a;
+    outline-offset: 2px;
   }
   .drawer-body {
     flex: 1;
     overflow-y: auto;
     -webkit-overflow-scrolling: touch;
-    padding: 14px 12px;
+    padding: 6px 0 12px;
     display: flex;
     flex-direction: column;
-    gap: 10px;
   }
   .drawer-section {
-    background: #fff;
-    border: 1px solid rgba(15, 23, 42, 0.07);
-    border-radius: 14px;
-    padding: 12px;
-    margin-bottom: 0;
-    box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04), 0 6px 18px rgba(15, 23, 42, 0.04);
+    background: transparent;
+    border: 0;
+    border-bottom: 1px solid #f1f5f9;
+    border-radius: 0;
+    padding: 14px 16px;
+    margin: 0;
+    box-shadow: none;
+  }
+  .drawer-section:last-child {
+    border-bottom: 0;
   }
   .drawer-sec-title {
     font-size: 11px;
     font-weight: 700;
     color: #64748b;
-    margin-bottom: 10px;
-    text-transform: uppercase;
-    letter-spacing: 0.6px;
+    margin: 0 0 8px;
+    letter-spacing: 0.02em;
     padding: 0 2px;
   }
   .drawer-ctrl-list {
     display: flex;
     flex-direction: column;
-    gap: 8px;
+    gap: 2px;
   }
   .drawer-ctrl-btn {
+    position: relative;
     width: 100%;
+    min-height: 50px;
     display: flex;
     align-items: center;
-    gap: 11px;
-    padding: 10px 11px;
+    gap: 12px;
+    padding: 9px 8px;
     border-radius: 11px;
-    border: 1px solid #e2e8f0;
-    background: #f8fafc;
+    border: 0;
+    background: transparent;
     color: #0f172a;
     text-align: left;
     cursor: pointer;
-    transition: background 0.15s ease, border-color 0.15s ease, transform 0.12s ease, box-shadow 0.15s ease;
+    transition: background 0.15s ease, transform 0.12s ease;
   }
   .drawer-ctrl-btn:hover {
-    background: #fff;
-    border-color: #cbd5e1;
-    transform: translateY(-1px);
-    box-shadow: 0 4px 12px rgba(15, 23, 42, 0.06);
+    background: #f8fafc;
   }
   .drawer-ctrl-btn:active {
-    transform: translateY(0);
+    background: #f1f5f9;
+    transform: scale(0.99);
+  }
+  .drawer-ctrl-btn + .drawer-ctrl-btn::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: 56px;
+    right: 8px;
+    height: 1px;
+    background: #f1f5f9;
+    pointer-events: none;
+  }
+  .drawer-ctrl-btn:hover::before,
+  .drawer-ctrl-btn:hover + .drawer-ctrl-btn::before {
+    opacity: 0;
   }
   .drawer-ctrl-icon {
     width: 36px;
@@ -692,118 +747,180 @@
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    color: #fff;
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+    color: #334155;
     flex-shrink: 0;
+    transition: background 0.15s ease, border-color 0.15s ease, color 0.15s ease;
   }
   .drawer-ctrl-icon .button-icon {
     width: 18px;
     height: 18px;
+    stroke-width: 1.9;
   }
-  .drawer-ctrl-icon.hide { background: linear-gradient(135deg, #7c3aed, #6d28d9); }
-  .drawer-ctrl-icon.calc { background: linear-gradient(135deg, #334155, #1e293b); }
-  .drawer-ctrl-icon.pdf { background: linear-gradient(135deg, #be185d, #9d174d); }
-  .drawer-ctrl-icon.rep { background: linear-gradient(135deg, #0d9488, #0f766e); }
-  .drawer-ctrl-icon.wa { background: linear-gradient(135deg, #22c55e, #16a34a); }
+  .drawer-ctrl-icon.punch {
+    background: #fff1f2;
+    border-color: #fecdd3;
+    color: #9f1239;
+  }
+  .drawer-ctrl-icon.rep,
+  .drawer-ctrl-icon.pdf,
+  .drawer-ctrl-icon.hide,
+  .drawer-ctrl-icon.calc,
+  .drawer-ctrl-icon.settings {
+    background: #f8fafc;
+    border-color: #e2e8f0;
+    color: #334155;
+  }
+  .drawer-ctrl-icon.wa {
+    background: #f0fdf4;
+    border-color: #bbf7d0;
+    color: #15803d;
+  }
+  .drawer-ctrl-btn:hover .drawer-ctrl-icon.rep,
+  .drawer-ctrl-btn:hover .drawer-ctrl-icon.pdf,
+  .drawer-ctrl-btn:hover .drawer-ctrl-icon.hide,
+  .drawer-ctrl-btn:hover .drawer-ctrl-icon.calc,
+  .drawer-ctrl-btn:hover .drawer-ctrl-icon.settings {
+    background: #0f172a;
+    border-color: #0f172a;
+    color: #ffffff;
+  }
+  .drawer-ctrl-btn:hover .drawer-ctrl-icon.punch {
+    background: #9f1239;
+    border-color: #9f1239;
+    color: #ffffff;
+  }
+  .drawer-ctrl-btn:hover .drawer-ctrl-icon.wa {
+    background: #15803d;
+    border-color: #15803d;
+    color: #ffffff;
+  }
   .drawer-ctrl-text {
     min-width: 0;
     flex: 1;
   }
   .drawer-ctrl-name {
     display: block;
-    font-size: 13px;
-    font-weight: 700;
+    font-size: 13.5px;
+    font-weight: 600;
     color: #0f172a;
     line-height: 1.25;
-  }
-  .drawer-ctrl-desc {
-    display: block;
-    font-size: 11px;
-    color: #64748b;
-    margin-top: 1px;
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
   }
+  .drawer-ctrl-desc {
+    display: block;
+    font-size: 11.5px;
+    font-weight: 400;
+    color: #64748b;
+    margin-top: 2px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  /* Crisp toggle switch backed by existing #hideSecStateBadge / #calcStateBadge */
   .drawer-ctrl-badge {
-    font-size: 10px;
-    font-weight: 700;
-    padding: 3px 7px;
+    position: relative;
+    width: 38px;
+    height: 22px;
     border-radius: 999px;
-    background: #ecfdf5;
-    color: #047857;
-    border: 1px solid #a7f3d0;
+    background: #0f172a;
+    border: 0;
+    padding: 0;
+    font-size: 0;
+    color: transparent;
     flex-shrink: 0;
+    overflow: hidden;
+    transition: background 0.18s cubic-bezier(0.16, 1, 0.3, 1);
+  }
+  .drawer-ctrl-badge::after {
+    content: "";
+    position: absolute;
+    top: 3px;
+    left: 3px;
+    width: 16px;
+    height: 16px;
+    border-radius: 999px;
+    background: #ffffff;
+    box-shadow: 0 1px 2px rgba(15, 23, 42, 0.25);
+    transform: translateX(16px);
+    transition: transform 0.18s cubic-bezier(0.16, 1, 0.3, 1);
   }
   .drawer-ctrl-badge.is-hidden {
-    background: #fef2f2;
-    color: #b91c1c;
-    border-color: #fecaca;
+    background: #cbd5e1;
+  }
+  .drawer-ctrl-badge.is-hidden::after {
+    transform: translateX(0);
   }
   .drawer-ctrl-arrow {
     color: #94a3b8;
-    font-size: 16px;
-    font-weight: 700;
+    font-size: 18px;
+    font-weight: 500;
     line-height: 1;
     flex-shrink: 0;
+    padding-right: 2px;
+    transition: transform 0.15s ease, color 0.15s ease;
+  }
+  .drawer-ctrl-btn:hover .drawer-ctrl-arrow {
+    color: #334155;
+    transform: translateX(2px);
   }
   .drawer-footer {
-    padding: 10px 14px max(14px, env(safe-area-inset-bottom));
+    padding: 12px 16px max(14px, env(safe-area-inset-bottom));
     text-align: center;
-    font-size: 10.5px;
+    font-size: 11px;
+    font-weight: 500;
     color: #64748b;
-    border-top: 1px solid #e2e8f0;
+    border-top: 1px solid #f1f5f9;
     background: #f8fafc;
     flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+  }
+  .drawer-footer-sep {
+    color: #cbd5e1;
   }
 
   /* ==================== SIDEBAR CALENDAR ==================== */
   .drawer-cal-section {
-    padding: 11px 11px 10px;
+    padding: 14px 16px 14px;
   }
   .drawer-cal-head {
     display: flex;
     align-items: center;
     justify-content: space-between;
-    gap: 6px;
-    margin-bottom: 10px;
+    gap: 8px;
+    margin-bottom: 12px;
   }
   .drawer-cal-title-group {
     display: flex;
-    align-items: center;
-    gap: 8px;
+    align-items: baseline;
+    gap: 6px;
     min-width: 0;
   }
-  .drawer-cal-badge-icon {
-    width: 28px;
-    height: 28px;
-    border-radius: 8px;
-    background: linear-gradient(135deg, #b03060 0%, #881337 100%);
-    color: #fff;
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    flex-shrink: 0;
-    box-shadow: 0 3px 8px rgba(176, 48, 96, 0.24);
-  }
-  .drawer-cal-badge-icon .button-icon {
-    width: 15px;
-    height: 15px;
-  }
   .drawer-cal-month-wrap {
+    display: flex;
+    align-items: baseline;
+    gap: 6px;
     min-width: 0;
   }
   .drawer-cal-month {
-    font-size: 13px;
-    font-weight: 800;
+    font-size: 15px;
+    font-weight: 700;
     color: #0f172a;
-    line-height: 1.15;
+    line-height: 1.2;
+    letter-spacing: -0.015em;
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
   }
   .drawer-cal-year {
-    font-size: 10px;
-    font-weight: 600;
+    font-size: 13px;
+    font-weight: 500;
     color: #64748b;
     line-height: 1.2;
     font-variant-numeric: tabular-nums;
@@ -811,47 +928,50 @@
   .drawer-cal-nav {
     display: flex;
     align-items: center;
-    gap: 4px;
+    gap: 5px;
     flex-shrink: 0;
   }
   .drawer-cal-today-btn {
-    height: 26px;
-    padding: 0 8px;
-    border-radius: 7px;
-    border: 1px solid #fecdd3;
-    background: #fff1f2;
-    color: #9f1239;
-    font-size: 10px;
-    font-weight: 700;
+    height: 30px;
+    padding: 0 10px;
+    border-radius: 8px;
+    border: 1px solid #e2e8f0;
+    background: #f8fafc;
+    color: #0f172a;
+    font-size: 11px;
+    font-weight: 600;
+    white-space: nowrap;
     cursor: pointer;
-    transition: background 0.15s ease, transform 0.1s ease;
+    transition: background 0.15s ease, border-color 0.15s ease, transform 0.1s ease;
   }
   .drawer-cal-today-btn:hover {
-    background: #ffe4e6;
+    background: #f1f5f9;
+    border-color: #cbd5e1;
   }
   .drawer-cal-today-btn:active {
     transform: scale(0.95);
   }
   .drawer-cal-nav-btn {
-    width: 26px;
-    height: 26px;
-    border-radius: 7px;
+    width: 30px;
+    height: 30px;
+    border-radius: 8px;
     border: 1px solid #e2e8f0;
     background: #f8fafc;
-    color: #1e293b;
-    font-size: 15px;
-    font-weight: 700;
+    color: #334155;
+    font-size: 16px;
+    font-weight: 500;
     line-height: 1;
     display: inline-flex;
     align-items: center;
     justify-content: center;
     cursor: pointer;
     padding: 0;
-    transition: background 0.15s ease, border-color 0.15s ease, transform 0.1s ease;
+    transition: background 0.15s ease, border-color 0.15s ease, color 0.15s ease, transform 0.1s ease;
   }
   .drawer-cal-nav-btn:hover {
-    background: #fff;
+    background: #f1f5f9;
     border-color: #cbd5e1;
+    color: #0f172a;
   }
   .drawer-cal-nav-btn:active {
     transform: scale(0.93);
@@ -859,24 +979,23 @@
   .drawer-cal-weekdays {
     display: grid;
     grid-template-columns: repeat(7, 1fr);
-    gap: 3px;
-    margin-bottom: 4px;
+    gap: 4px;
+    margin-bottom: 6px;
   }
   .drawer-cal-weekdays span {
     text-align: center;
-    font-size: 10px;
-    font-weight: 700;
+    font-size: 10.5px;
+    font-weight: 600;
     color: #64748b;
     padding: 2px 0;
-    letter-spacing: 0.2px;
   }
   .drawer-cal-weekdays span.sun {
-    color: #be123c;
+    color: #9f1239;
   }
   .drawer-cal-grid {
     display: grid;
     grid-template-columns: repeat(7, 1fr);
-    gap: 3px;
+    gap: 4px;
   }
   .drawer-cal-empty {
     aspect-ratio: 1;
@@ -884,13 +1003,13 @@
   .drawer-cal-day {
     position: relative;
     aspect-ratio: 1;
-    min-height: 30px;
-    border-radius: 8px;
+    min-height: 34px;
+    border-radius: 9px;
     border: 1px solid transparent;
     background: #f8fafc;
     color: #1e293b;
-    font-size: 11px;
-    font-weight: 600;
+    font-size: 12px;
+    font-weight: 500;
     font-variant-numeric: tabular-nums;
     display: flex;
     flex-direction: column;
@@ -899,42 +1018,45 @@
     gap: 2px;
     padding: 0;
     cursor: pointer;
-    transition: transform 0.1s ease, background 0.14s ease, border-color 0.14s ease, box-shadow 0.14s ease;
+    transition: transform 0.1s ease, background 0.14s ease, border-color 0.14s ease, color 0.14s ease;
   }
   .drawer-cal-day:hover {
-    background: #e2e8f0;
+    background: #eef2f6;
     border-color: #cbd5e1;
-    transform: translateY(-1px);
   }
   .drawer-cal-day:active {
     transform: scale(0.93);
   }
   .drawer-cal-day.is-sun {
-    background: #fff7f8;
-    color: #be123c;
+    background: #fff;
+    color: #9f1239;
   }
   .drawer-cal-day.status-p {
-    background: #dcfce7;
-    border-color: #86efac;
-    color: #14532d;
+    background: #ecfdf5;
+    border-color: #d1fae5;
+    color: #065f46;
     font-weight: 700;
   }
   .drawer-cal-day.status-h {
-    background: #fef3c7;
-    border-color: #fcd34d;
-    color: #78350f;
+    background: #fffbeb;
+    border-color: #fde68a;
+    color: #92400e;
     font-weight: 700;
   }
   .drawer-cal-day.status-a {
-    background: #fee2e2;
-    border-color: #fca5a5;
-    color: #7f1d1d;
+    background: #fef2f2;
+    border-color: #fecaca;
+    color: #991b1b;
     font-weight: 700;
   }
   .drawer-cal-day.is-today {
-    box-shadow: inset 0 0 0 2px #b03060;
-    font-weight: 800;
+    box-shadow: inset 0 0 0 1.75px #0f172a;
+    font-weight: 700;
+    color: #0f172a;
   }
+  .drawer-cal-day.is-today.status-p { color: #065f46; }
+  .drawer-cal-day.is-today.status-h { color: #92400e; }
+  .drawer-cal-day.is-today.status-a { color: #991b1b; }
   .drawer-cal-dot {
     width: 4px;
     height: 4px;
@@ -942,46 +1064,57 @@
     display: block;
     background: transparent;
   }
-  .drawer-cal-day.status-p .drawer-cal-dot { background: #16a34a; }
-  .drawer-cal-day.status-h .drawer-cal-dot { background: #d97706; }
-  .drawer-cal-day.status-a .drawer-cal-dot { background: #dc2626; }
+  .drawer-cal-day.status-p .drawer-cal-dot { background: #10b981; }
+  .drawer-cal-day.status-h .drawer-cal-dot { background: #f59e0b; }
+  .drawer-cal-day.status-a .drawer-cal-dot { background: #ef4444; }
   .drawer-cal-summary {
     display: flex;
     align-items: center;
     justify-content: space-between;
-    gap: 6px;
-    margin-top: 9px;
-    padding-top: 8px;
-    border-top: 1px solid #eef2f6;
+    gap: 8px;
+    margin-top: 12px;
+    padding-top: 10px;
+    border-top: 1px solid #f1f5f9;
   }
   .drawer-cal-legend {
     display: flex;
     align-items: center;
-    gap: 8px;
-    font-size: 10.5px;
-    font-weight: 700;
+    gap: 10px;
+    font-size: 11px;
+    font-weight: 600;
     color: #334155;
     font-variant-numeric: tabular-nums;
   }
   .drawer-cal-stat {
     display: inline-flex;
     align-items: center;
-    gap: 4px;
+    gap: 5px;
   }
   .drawer-cal-stat i {
-    width: 7px;
-    height: 7px;
+    width: 6px;
+    height: 6px;
     border-radius: 999px;
     display: inline-block;
   }
-  .drawer-cal-stat.p i { background: #16a34a; }
-  .drawer-cal-stat.h i { background: #d97706; }
-  .drawer-cal-stat.a i { background: #dc2626; }
+  .drawer-cal-stat.p i { background: #10b981; }
+  .drawer-cal-stat.h i { background: #f59e0b; }
+  .drawer-cal-stat.a i { background: #ef4444; }
   .drawer-cal-hint {
-    font-size: 9.5px;
+    font-size: 10.5px;
     color: #64748b;
-    font-weight: 600;
+    font-weight: 500;
     white-space: nowrap;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .drawer-backdrop,
+    .side-drawer,
+    .drawer-ctrl-badge,
+    .drawer-ctrl-badge::after,
+    .drawer-ctrl-btn,
+    .drawer-ctrl-arrow,
+    .drawer-cal-day {
+      transition: none !important;
+    }
   }
   @keyframes calRowFlash {
     0% { background-color: #ffe4e6; }
@@ -2551,7 +2684,6 @@
     display: inline-block;
     animation: punchPulse 1.5s infinite ease-in-out;
   }
-  .drawer-ctrl-icon.punch { background: linear-gradient(135deg, #4f46e5, #3730a3); }
 
   @keyframes punchPulse {
     0%, 100% { opacity: 1; transform: scale(1); }
@@ -3331,13 +3463,16 @@
   </div>
 </div>
 
-<!-- HALF-SCREEN SIDE DRAWER (LEFT SIDE) & BACKDROP -->
+<!-- SIDE DRAWER (LEFT SIDE) & BACKDROP -->
 <div class="drawer-backdrop" id="drawerBackdrop" onclick="closeDrawer()"></div>
-<div class="side-drawer" id="sideDrawer">
+<aside class="side-drawer" id="sideDrawer" aria-label="Navigation menu">
   <div class="drawer-header">
-    <div class="drawer-title-wrap">
-      <div class="drawer-title">Card Controls</div>
-      <div class="drawer-subtitle">Quick card options</div>
+    <div class="drawer-brand">
+      <span class="drawer-brand-mark" aria-hidden="true"><svg class="button-icon"><use href="#icon-calendar"/></svg></span>
+      <div class="drawer-title-wrap">
+        <div class="drawer-title">Self-Attendance Pro</div>
+        <div class="drawer-subtitle">Calendar &amp; quick actions</div>
+      </div>
     </div>
     <button class="drawer-close" type="button" onclick="closeDrawer()" title="Close menu" aria-label="Close menu">✕</button>
   </div>
@@ -3346,7 +3481,6 @@
     <div class="drawer-section drawer-cal-section" aria-label="Attendance calendar">
       <div class="drawer-cal-head">
         <div class="drawer-cal-title-group">
-          <span class="drawer-cal-badge-icon"><svg class="button-icon"><use href="#icon-calendar"/></svg></span>
           <div class="drawer-cal-month-wrap">
             <div class="drawer-cal-month" id="drawerCalMonth">—</div>
             <div class="drawer-cal-year" id="drawerCalYear">—</div>
@@ -3368,47 +3502,20 @@
           <span class="drawer-cal-stat h"><i></i><span id="calCountH">0</span></span>
           <span class="drawer-cal-stat a"><i></i><span id="calCountA">0</span></span>
         </div>
-        <span class="drawer-cal-hint">Tap day to mark</span>
+        <span class="drawer-cal-hint">Tap day to jump</span>
       </div>
     </div>
 
     <div class="drawer-section">
-      <div class="drawer-sec-title">Card Controls</div>
+      <div class="drawer-sec-title">Quick Actions</div>
       <div class="drawer-ctrl-list">
-        <button class="drawer-ctrl-btn" id="toggleHideSecBtn" type="button" onclick="toggleHideSection()" title="Hide section" aria-label="Hide section">
-          <span class="drawer-ctrl-icon hide"><svg class="button-icon"><use href="#icon-eye"/></svg></span>
-          <span class="drawer-ctrl-text">
-            <span class="drawer-ctrl-name">Details Section</span>
-            <span class="drawer-ctrl-desc">Name, address & month</span>
-          </span>
-          <span class="drawer-ctrl-badge" id="hideSecStateBadge">On</span>
-        </button>
-
-        <button class="drawer-ctrl-btn" id="toggleCalcBtn" type="button" onclick="toggleCalc()" title="Hide calculations" aria-label="Hide calculations">
-          <span class="drawer-ctrl-icon calc"><svg class="button-icon"><use href="#icon-eye"/></svg></span>
-          <span class="drawer-ctrl-text">
-            <span class="drawer-ctrl-name">Salary Summary</span>
-            <span class="drawer-ctrl-desc">Totals & net salary</span>
-          </span>
-          <span class="drawer-ctrl-badge" id="calcStateBadge">On</span>
-        </button>
-
         <button class="drawer-ctrl-btn" type="button" onclick="closeDrawer(); openPunchView();" title="Punch In / Out (IST)" aria-label="Punch In / Out (IST)">
           <span class="drawer-ctrl-icon punch"><svg class="button-icon"><use href="#icon-clock"/></svg></span>
           <span class="drawer-ctrl-text">
             <span class="drawer-ctrl-name">Punch In / Out</span>
-            <span class="drawer-ctrl-desc">IST clock • 12h / 24h</span>
+            <span class="drawer-ctrl-desc">IST clock · 12h / 24h</span>
           </span>
-          <span class="drawer-ctrl-arrow">›</span>
-        </button>
-
-        <button class="drawer-ctrl-btn" type="button" onclick="openPdfModal()" title="Print / PDF" aria-label="Print / PDF">
-          <span class="drawer-ctrl-icon pdf"><svg class="button-icon"><use href="#icon-printer"/></svg></span>
-          <span class="drawer-ctrl-text">
-            <span class="drawer-ctrl-name">Print / PDF</span>
-            <span class="drawer-ctrl-desc">Print or save as PDF</span>
-          </span>
-          <span class="drawer-ctrl-arrow">›</span>
+          <span class="drawer-ctrl-arrow" aria-hidden="true">›</span>
         </button>
 
         <button class="drawer-ctrl-btn" type="button" onclick="closeDrawer(); openMonthlyReport();" title="All workers report" aria-label="All workers report">
@@ -3417,23 +3524,72 @@
             <span class="drawer-ctrl-name">All Workers Report</span>
             <span class="drawer-ctrl-desc">Monthly salary sheet</span>
           </span>
-          <span class="drawer-ctrl-arrow">›</span>
+          <span class="drawer-ctrl-arrow" aria-hidden="true">›</span>
+        </button>
+
+        <button class="drawer-ctrl-btn" type="button" onclick="openPdfModal()" title="Print / PDF" aria-label="Print / PDF">
+          <span class="drawer-ctrl-icon pdf"><svg class="button-icon"><use href="#icon-printer"/></svg></span>
+          <span class="drawer-ctrl-text">
+            <span class="drawer-ctrl-name">Print / PDF</span>
+            <span class="drawer-ctrl-desc">Print or save as PDF</span>
+          </span>
+          <span class="drawer-ctrl-arrow" aria-hidden="true">›</span>
         </button>
 
         <button class="drawer-ctrl-btn" type="button" onclick="shareAttendancePhotoWhatsApp()" title="Share attendance photo on WhatsApp" aria-label="Share attendance photo on WhatsApp">
           <span class="drawer-ctrl-icon wa"><svg class="button-icon"><use href="#icon-whatsapp"/></svg></span>
           <span class="drawer-ctrl-text">
             <span class="drawer-ctrl-name">WhatsApp Share</span>
-            <span class="drawer-ctrl-desc">Send attendance photo</span>
+            <span class="drawer-ctrl-desc">Send attendance image</span>
           </span>
-          <span class="drawer-ctrl-arrow">›</span>
+          <span class="drawer-ctrl-arrow" aria-hidden="true">›</span>
+        </button>
+      </div>
+    </div>
+
+    <div class="drawer-section">
+      <div class="drawer-sec-title">Card Display</div>
+      <div class="drawer-ctrl-list">
+        <button class="drawer-ctrl-btn" id="toggleHideSecBtn" type="button" onclick="toggleHideSection()" title="Hide section" aria-label="Toggle Details Section" aria-pressed="true">
+          <span class="drawer-ctrl-icon hide"><svg class="button-icon"><use href="#icon-eye"/></svg></span>
+          <span class="drawer-ctrl-text">
+            <span class="drawer-ctrl-name">Details Section</span>
+            <span class="drawer-ctrl-desc">Name, address &amp; month</span>
+          </span>
+          <span class="drawer-ctrl-badge" id="hideSecStateBadge">On</span>
+        </button>
+
+        <button class="drawer-ctrl-btn" id="toggleCalcBtn" type="button" onclick="toggleCalc()" title="Hide calculations" aria-label="Toggle Salary Summary" aria-pressed="true">
+          <span class="drawer-ctrl-icon calc"><svg class="button-icon"><use href="#icon-eye"/></svg></span>
+          <span class="drawer-ctrl-text">
+            <span class="drawer-ctrl-name">Salary Summary</span>
+            <span class="drawer-ctrl-desc">Totals &amp; net salary</span>
+          </span>
+          <span class="drawer-ctrl-badge" id="calcStateBadge">On</span>
+        </button>
+      </div>
+    </div>
+
+    <div class="drawer-section">
+      <div class="drawer-ctrl-list">
+        <button class="drawer-ctrl-btn" type="button" onclick="closeDrawer(); openProfileSettings();" title="Profile & Settings" aria-label="Profile & Settings">
+          <span class="drawer-ctrl-icon settings"><svg class="button-icon"><use href="#icon-user"/></svg></span>
+          <span class="drawer-ctrl-text">
+            <span class="drawer-ctrl-name">Profile &amp; Settings</span>
+            <span class="drawer-ctrl-desc">Sync, lock, backup &amp; about</span>
+          </span>
+          <span class="drawer-ctrl-arrow" aria-hidden="true">›</span>
         </button>
       </div>
     </div>
   </div>
 
-  <div class="drawer-footer">Kgshankar Attendance Card • Self-Attendance Pro</div>
-</div>
+  <div class="drawer-footer">
+    <span>Kgshankar Attendance Card</span>
+    <span class="drawer-footer-sep" aria-hidden="true">·</span>
+    <span>v5.0</span>
+  </div>
+</aside>
 
 <!-- FULL-SCREEN PROFILE & SETTINGS SCREEN -->
 <section class="profile-screen no-print" id="profileSettingsView" aria-label="Profile and Settings">
@@ -4567,7 +4723,8 @@ function applyHideSectionVisibility() {
   if (appState.sectionHidden) {
     card.classList.add('hide-details-mode');
     btn.title = 'Show section';
-    btn.setAttribute('aria-label', 'Show section');
+    btn.setAttribute('aria-label', 'Show Details Section');
+    btn.setAttribute('aria-pressed', 'false');
     btn.querySelector('use').setAttribute('href', '#icon-eye-closed');
     if (badge) {
       badge.textContent = 'Hidden';
@@ -4576,7 +4733,8 @@ function applyHideSectionVisibility() {
   } else {
     card.classList.remove('hide-details-mode');
     btn.title = 'Hide section';
-    btn.setAttribute('aria-label', 'Hide section');
+    btn.setAttribute('aria-label', 'Hide Details Section');
+    btn.setAttribute('aria-pressed', 'true');
     btn.querySelector('use').setAttribute('href', '#icon-eye');
     if (badge) {
       badge.textContent = 'On';
@@ -4598,7 +4756,8 @@ function applyCalcVisibility() {
   if (appState.calcHidden) {
     sec.classList.add('hidden');
     btn.title = 'Show calculations';
-    btn.setAttribute('aria-label', 'Show calculations');
+    btn.setAttribute('aria-label', 'Show Salary Summary');
+    btn.setAttribute('aria-pressed', 'false');
     btn.querySelector('use').setAttribute('href', '#icon-eye-closed');
     if (badge) {
       badge.textContent = 'Hidden';
@@ -4607,7 +4766,8 @@ function applyCalcVisibility() {
   } else {
     sec.classList.remove('hidden');
     btn.title = 'Hide calculations';
-    btn.setAttribute('aria-label', 'Hide calculations');
+    btn.setAttribute('aria-label', 'Hide Salary Summary');
+    btn.setAttribute('aria-pressed', 'true');
     btn.querySelector('use').setAttribute('href', '#icon-eye');
     if (badge) {
       badge.textContent = 'On';
