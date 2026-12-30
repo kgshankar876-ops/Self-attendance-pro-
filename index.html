@@ -1603,6 +1603,420 @@
   .profile-title-badge.worker { background: #ecfdf5; color: #047857; }
   .profile-title-badge.backup { background: #f5f3ff; color: #6d28d9; }
   .profile-title-badge.social { background: #ffe4e6; color: #be123c; }
+  .profile-title-badge.about { background: #e0e7ff; color: #3730a3; }
+  .profile-about-desc {
+    font-size: 12.5px;
+    line-height: 1.5;
+    color: #475569;
+    margin: 0 0 12px;
+  }
+  .profile-about-ver {
+    font-size: 10.5px;
+    font-weight: 700;
+    color: #3730a3;
+    background: #eef2ff;
+    border: 1px solid #c7d2fe;
+    padding: 3px 9px;
+    border-radius: 999px;
+    font-variant-numeric: tabular-nums;
+  }
+  .profile-about-list {
+    border: 1px solid #e2e8f0;
+    border-radius: 12px;
+    overflow: hidden;
+    background: #f8fafc;
+    margin-bottom: 12px;
+  }
+  .profile-about-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 9px 12px;
+    border-bottom: 1px solid #e2e8f0;
+    font-size: 12.5px;
+  }
+  .profile-about-row:last-child {
+    border-bottom: none;
+  }
+  .profile-about-key {
+    font-weight: 600;
+    color: #64748b;
+    flex-shrink: 0;
+  }
+  .profile-about-val {
+    font-weight: 700;
+    color: #0f172a;
+    text-align: right;
+    word-break: break-word;
+  }
+  .profile-about-val a {
+    color: #2563eb;
+    text-decoration: none;
+  }
+  .profile-about-val a:hover {
+    text-decoration: underline;
+  }
+  .profile-about-guide {
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+    border-radius: 12px;
+    padding: 10px 12px;
+  }
+  .profile-about-guide-title {
+    font-size: 11px;
+    font-weight: 800;
+    color: #334155;
+    text-transform: uppercase;
+    letter-spacing: 0.45px;
+    margin-bottom: 6px;
+  }
+  .profile-about-steps {
+    margin: 0;
+    padding-left: 17px;
+    font-size: 12px;
+    line-height: 1.5;
+    color: #475569;
+  }
+  .profile-about-steps li {
+    margin-bottom: 4px;
+  }
+  .profile-about-steps li:last-child {
+    margin-bottom: 0;
+  }
+
+  /* Clickable About Row Card */
+  .profile-nav-card {
+    padding: 0;
+    overflow: hidden;
+  }
+  .profile-nav-row {
+    width: 100%;
+    border: none;
+    background: transparent;
+    padding: 13px 14px;
+    display: flex;
+    align-items: center;
+    gap: 11px;
+    text-align: left;
+    cursor: pointer;
+    transition: background 0.15s ease;
+  }
+  .profile-nav-row:hover { background: #f8fafc; }
+  .profile-nav-row:active { background: #f1f5f9; }
+  .profile-nav-text {
+    flex: 1;
+    min-width: 0;
+  }
+  .profile-nav-title {
+    display: block;
+    font-size: 13.5px;
+    font-weight: 700;
+    color: #0f172a;
+    line-height: 1.25;
+  }
+  .profile-nav-sub {
+    display: block;
+    font-size: 11px;
+    color: #64748b;
+    margin-top: 1px;
+  }
+  .profile-nav-chevron {
+    color: #94a3b8;
+    font-size: 18px;
+    font-weight: 700;
+    line-height: 1;
+    flex-shrink: 0;
+  }
+
+  /* App Lock Card */
+  .profile-title-badge.lock { background: #fef3c7; color: #b45309; }
+  .lock-state-pill {
+    font-size: 10.5px;
+    font-weight: 700;
+    padding: 3px 9px;
+    border-radius: 999px;
+    background: #f1f5f9;
+    color: #64748b;
+    border: 1px solid #cbd5e1;
+  }
+  .lock-state-pill.on {
+    background: #ecfdf5;
+    color: #047857;
+    border-color: #86efac;
+  }
+  .lock-btn-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 8px;
+    margin-top: 10px;
+  }
+  .lock-btn-grid.two {
+    grid-template-columns: 1fr 1fr;
+  }
+  .lock-action-tile {
+    min-height: 44px;
+    padding: 8px 6px;
+    border-radius: 11px;
+    border: 1.5px solid #e2e8f0;
+    background: #f8fafc;
+    color: #0f172a;
+    font-size: 11.5px;
+    font-weight: 700;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+    cursor: pointer;
+    transition: background 0.15s ease, border-color 0.15s ease, transform 0.1s ease;
+  }
+  .lock-action-tile .button-icon { width: 15px; height: 15px; flex-shrink: 0; }
+  .lock-action-tile:hover { background: #f1f5f9; border-color: #cbd5e1; }
+  .lock-action-tile:active { transform: scale(0.96); }
+  .lock-action-tile.pin { background: #eef2ff; border-color: #c7d2fe; color: #3730a3; }
+  .lock-action-tile.pattern { background: #f0fdfa; border-color: #99f6e4; color: #0f766e; }
+  .lock-action-tile.bio { background: #fdf2f8; border-color: #fbcfe8; color: #9d174d; }
+  .lock-action-tile.bio.enabled { background: #ecfdf5; border-color: #86efac; color: #047857; }
+  .lock-action-tile.danger { background: #fef2f2; border-color: #fecaca; color: #b91c1c; }
+  .lock-action-tile.locknow { background: #0f172a; border-color: #0f172a; color: #fff; }
+  .lock-action-tile.locknow:hover { background: #1e293b; }
+  .lock-inline-status {
+    margin-top: 9px;
+    font-size: 11.5px;
+    color: #475569;
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+    border-radius: 9px;
+    padding: 7px 10px;
+    line-height: 1.4;
+  }
+  .lock-inline-status.ok { background: #ecfdf5; border-color: #a7f3d0; color: #047857; font-weight: 600; }
+  .lock-inline-status.err { background: #fef2f2; border-color: #fecaca; color: #b91c1c; font-weight: 600; }
+  .lock-inline-status[hidden] { display: none; }
+
+  /* About Modal & App Lock Setup Modal */
+  .app-modal {
+    position: fixed;
+    inset: 0;
+    z-index: 1200;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+    background: rgba(15, 23, 42, 0.56);
+    backdrop-filter: blur(4px);
+    -webkit-backdrop-filter: blur(4px);
+  }
+  .app-modal.open { display: flex; }
+  .app-modal-card {
+    width: 100%;
+    max-width: 410px;
+    max-height: 90dvh;
+    background: #fff;
+    border-radius: 18px;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    box-shadow: 0 24px 60px rgba(15, 23, 42, 0.35);
+  }
+  .app-modal-head {
+    background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
+    border-bottom: 2px solid #b03060;
+    padding: 13px 15px;
+    color: #fff;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    flex-shrink: 0;
+  }
+  .app-modal-title {
+    font-size: 15px;
+    font-weight: 800;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .app-modal-body {
+    padding: 16px;
+    overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  /* Full-Screen App Lock Overlay */
+  .applock-screen {
+    position: fixed;
+    inset: 0;
+    z-index: 2500;
+    display: none;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: max(20px, env(safe-area-inset-top)) 20px max(24px, env(safe-area-inset-bottom));
+    background: radial-gradient(circle at top right, rgba(176, 48, 96, 0.28), transparent 45%),
+                linear-gradient(160deg, #0f172a 0%, #1e293b 55%, #0f172a 100%);
+    color: #fff;
+    user-select: none;
+    -webkit-user-select: none;
+    overflow-y: auto;
+  }
+  .applock-screen.open { display: flex; }
+  .applock-badge {
+    width: 60px;
+    height: 60px;
+    border-radius: 18px;
+    background: rgba(255, 255, 255, 0.1);
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    margin-bottom: 12px;
+    box-shadow: 0 10px 26px rgba(0, 0, 0, 0.25);
+  }
+  .applock-badge .button-icon { width: 28px; height: 28px; color: #fff; }
+  .applock-title {
+    font-size: 19px;
+    font-weight: 800;
+    letter-spacing: 0.2px;
+    text-align: center;
+  }
+  .applock-sub {
+    font-size: 12.5px;
+    color: #cbd5e1;
+    margin-top: 4px;
+    text-align: center;
+    min-height: 18px;
+  }
+  .applock-msg {
+    font-size: 12px;
+    font-weight: 600;
+    color: #fda4af;
+    min-height: 20px;
+    margin: 8px 0 6px;
+    text-align: center;
+  }
+  .applock-msg.dark { color: #b91c1c; }
+  .applock-msg.ok { color: #6ee7b7; }
+  .applock-msg.dark.ok { color: #047857; }
+
+  /* PIN Dots & Keypad */
+  .pin-dots {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 16px;
+    margin: 10px 0 16px;
+  }
+  .pin-dot {
+    width: 15px;
+    height: 15px;
+    border-radius: 50%;
+    border: 2px solid rgba(255, 255, 255, 0.55);
+    background: transparent;
+    transition: background 0.12s ease, transform 0.12s ease, border-color 0.12s ease;
+  }
+  .pin-dot.filled {
+    background: #fff;
+    border-color: #fff;
+    transform: scale(1.12);
+  }
+  .pin-dots.light .pin-dot { border-color: #94a3b8; }
+  .pin-dots.light .pin-dot.filled { background: #0f172a; border-color: #0f172a; }
+  .pin-dots.shake, .pattern-wrap.shake {
+    animation: lockShake 0.35s ease;
+  }
+  @keyframes lockShake {
+    0%, 100% { transform: translateX(0); }
+    20% { transform: translateX(-8px); }
+    40% { transform: translateX(8px); }
+    60% { transform: translateX(-6px); }
+    80% { transform: translateX(6px); }
+  }
+  .pin-keypad {
+    display: grid;
+    grid-template-columns: repeat(3, 72px);
+    gap: 12px;
+    justify-content: center;
+  }
+  .pin-key {
+    width: 72px;
+    height: 60px;
+    border-radius: 16px;
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    background: rgba(255, 255, 255, 0.1);
+    color: #fff;
+    font-size: 22px;
+    font-weight: 700;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    transition: background 0.12s ease, transform 0.1s ease;
+  }
+  .pin-key:hover { background: rgba(255, 255, 255, 0.18); }
+  .pin-key:active { transform: scale(0.93); background: rgba(255, 255, 255, 0.25); }
+  .pin-key.muted { font-size: 16px; background: rgba(255, 255, 255, 0.05); }
+  .pin-key .button-icon { width: 22px; height: 22px; }
+  .pin-keypad.light .pin-key {
+    background: #f8fafc;
+    color: #0f172a;
+    border-color: #cbd5e1;
+  }
+  .pin-keypad.light .pin-key:hover { background: #e2e8f0; }
+
+  /* 3x3 Pattern Pad */
+  .pattern-wrap {
+    width: 246px;
+    height: 246px;
+    margin: 6px auto 8px;
+    border-radius: 20px;
+    background: rgba(255, 255, 255, 0.06);
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    touch-action: none;
+    position: relative;
+  }
+  .pattern-wrap.light {
+    background: #f8fafc;
+    border-color: #cbd5e1;
+  }
+  .pattern-svg {
+    width: 100%;
+    height: 100%;
+    display: block;
+    touch-action: none;
+  }
+  .applock-bio-btn {
+    margin-top: 16px;
+    padding: 9px 16px;
+    border-radius: 999px;
+    border: 1px solid rgba(110, 231, 183, 0.45);
+    background: rgba(16, 185, 129, 0.16);
+    color: #a7f3d0;
+    font-size: 12.5px;
+    font-weight: 700;
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    cursor: pointer;
+    transition: background 0.15s ease;
+  }
+  .applock-bio-btn:hover { background: rgba(16, 185, 129, 0.28); }
+  .applock-bio-btn .button-icon { width: 18px; height: 18px; }
+  .applock-bio-btn[hidden] { display: none; }
+  .applock-reset-link {
+    margin-top: 12px;
+    border: none;
+    background: transparent;
+    color: #94a3b8;
+    font-size: 11.5px;
+    text-decoration: underline;
+    cursor: pointer;
+  }
+  .applock-reset-link:hover { color: #e2e8f0; }
+
+  @media print {
+    .applock-screen, .app-modal { display: none !important; }
+  }
   .profile-hero {
     display: flex;
     align-items: flex-end;
@@ -2757,6 +3171,10 @@
   <symbol id="icon-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.5 2"/></symbol>
   <symbol id="icon-login" viewBox="0 0 24 24"><path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"/><path d="M10 17l5-5-5-5m5 5H3"/></symbol>
   <symbol id="icon-logout" viewBox="0 0 24 24"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="M16 17l5-5-5-5m5 5H9"/></symbol>
+  <symbol id="icon-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 16v-4m0-4h.01"/></symbol>
+  <symbol id="icon-lock" viewBox="0 0 24 24"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></symbol>
+  <symbol id="icon-grid" viewBox="0 0 24 24"><circle cx="6" cy="6" r="1.5"/><circle cx="12" cy="6" r="1.5"/><circle cx="18" cy="6" r="1.5"/><circle cx="6" cy="12" r="1.5"/><circle cx="12" cy="12" r="1.5"/><circle cx="18" cy="12" r="1.5"/><circle cx="6" cy="18" r="1.5"/><circle cx="12" cy="18" r="1.5"/><circle cx="18" cy="18" r="1.5"/></symbol>
+  <symbol id="icon-fingerprint" viewBox="0 0 24 24"><path d="M12 11a2 2 0 0 0-2 2c0 2.6.8 5 2 7"/><path d="M12 11a2 2 0 0 1 2 2c0 1.4-.3 2.8-.8 4.2"/><path d="M8.5 8.5A5 5 0 0 1 17 12c0 2.2-.5 4.4-1.4 6.4"/><path d="M7 12a5 5 0 0 0 .9 3"/><path d="M5 12a7 7 0 0 1 13.7-2"/><path d="M19 14.5c-.2 1.4-.6 2.8-1.2 4.1"/></symbol>
 </svg>
 
 <div class="card" id="mainCard">
@@ -2820,6 +3238,17 @@
         </thead>
         <tbody id="rows"></tbody>
       </table>
+      <datalist id="alltimeOptions">
+        <option value="½"></option>
+        <option value="1"></option>
+        <option value="1.5"></option>
+        <option value="2"></option>
+        <option value="2.5"></option>
+        <option value="3"></option>
+        <option value="4"></option>
+        <option value="6"></option>
+        <option value="8"></option>
+      </datalist>
     </div>
 
     <!-- Compact Calculation & Salary Summary Section -->
@@ -3155,14 +3584,160 @@
         </div>
       </div>
 
-      <!-- 6. Logout -->
+      <!-- 6. App Lock (PIN / Pattern / Fingerprint) -->
+      <div class="profile-card" id="profileAppLockCard">
+        <div class="profile-card-title">
+          <span class="profile-title-group">
+            <span class="profile-title-badge lock"><svg class="button-icon"><use href="#icon-lock"/></svg></span>
+            <span>App Lock</span>
+          </span>
+          <span class="lock-state-pill" id="appLockStatePill">Off</span>
+        </div>
+        <p class="profile-about-desc" style="margin-bottom:4px;">Protect this app with a <strong>PIN</strong>, <strong>Pattern</strong>, or <strong>Fingerprint</strong>.</p>
+        <div class="lock-btn-grid" id="appLockSetupBtns">
+          <button class="lock-action-tile pin" type="button" onclick="openAppLockSetup('pin')"><svg class="button-icon"><use href="#icon-lock"/></svg><span>PIN</span></button>
+          <button class="lock-action-tile pattern" type="button" onclick="openAppLockSetup('pattern')"><svg class="button-icon"><use href="#icon-grid"/></svg><span>Pattern</span></button>
+          <button class="lock-action-tile bio" id="appLockBioBtnOff" type="button" onclick="handleEnableFingerprint()"><svg class="button-icon"><use href="#icon-fingerprint"/></svg><span>Fingerprint</span></button>
+        </div>
+        <div class="lock-btn-grid two" id="appLockActiveBtns" hidden>
+          <button class="lock-action-tile locknow" type="button" onclick="lockAppNow()"><svg class="button-icon"><use href="#icon-lock"/></svg><span>Lock Now</span></button>
+          <button class="lock-action-tile bio" id="appLockBioBtnOn" type="button" onclick="toggleFingerprintLock()"><svg class="button-icon"><use href="#icon-fingerprint"/></svg><span id="appLockBioBtnLabel">Add Fingerprint</span></button>
+          <button class="lock-action-tile pin" type="button" onclick="openAppLockVerify('change')"><svg class="button-icon"><use href="#icon-edit"/></svg><span>Change Lock</span></button>
+          <button class="lock-action-tile danger" type="button" onclick="openAppLockVerify('disable')"><svg class="button-icon"><use href="#icon-delete"/></svg><span>Turn Off</span></button>
+        </div>
+        <div class="lock-inline-status" id="appLockSettingsStatus" role="status" hidden></div>
+      </div>
+
+      <!-- 7. Clickable About Row -->
+      <div class="profile-card profile-nav-card" id="profileAboutCard">
+        <button class="profile-nav-row" type="button" onclick="openAboutModal()" title="About this app" aria-label="About this app">
+          <span class="profile-title-badge about"><svg class="button-icon"><use href="#icon-info"/></svg></span>
+          <span class="profile-nav-text">
+            <span class="profile-nav-title">About</span>
+            <span class="profile-nav-sub">Details, version, publisher &amp; guide</span>
+          </span>
+          <span class="profile-about-ver">v5.0</span>
+          <span class="profile-nav-chevron">›</span>
+        </button>
+      </div>
+
+      <!-- 8. Logout -->
       <div class="profile-logout-bar">
         <button class="d-btn profile-logout-btn" id="cloudSignOutBtn" type="button" onclick="window.attendanceCloud?.signOut()" title="Log out" aria-label="Log out" hidden><svg class="button-icon"><use href="#icon-signout"/></svg><span>Log Out</span></button>
       </div>
-      <div class="profile-footer-note">Kgshankar Attendance Card • Self-Attendance Pro</div>
+      <div class="profile-footer-note">Kgshankar Attendance Card • Self-Attendance Pro • v5.0</div>
     </div>
   </div>
 </section>
+
+<!-- ABOUT MODAL (OPENED ON CLICKING ABOUT) -->
+<div class="app-modal no-print" id="aboutModal" role="dialog" aria-modal="true" aria-labelledby="aboutModalTitle" onclick="if(event.target===this) closeAboutModal()">
+  <div class="app-modal-card">
+    <div class="app-modal-head">
+      <div class="app-modal-title" id="aboutModalTitle">
+        <svg class="button-icon" style="width:18px;height:18px;"><use href="#icon-info"/></svg>
+        <span>About App</span>
+      </div>
+      <button class="drawer-close" type="button" onclick="closeAboutModal()" title="Close" aria-label="Close">✕</button>
+    </div>
+    <div class="app-modal-body">
+      <p class="profile-about-desc">
+        <strong>Kgshankar Attendance Card (Self-Attendance Pro)</strong> is a fast, mobile-friendly Progressive Web App for tracking daily worker attendance, overtime &amp; half-day entries, Punch In / Out (IST), salaries, monthly reports, and A4 PDF exports.
+      </p>
+      <div class="profile-about-list">
+        <div class="profile-about-row">
+          <span class="profile-about-key">App Name</span>
+          <span class="profile-about-val">Kgshankar Attendance Card</span>
+        </div>
+        <div class="profile-about-row">
+          <span class="profile-about-key">Version</span>
+          <span class="profile-about-val">v5.0 (Self-Attendance Pro)</span>
+        </div>
+        <div class="profile-about-row">
+          <span class="profile-about-key">Type</span>
+          <span class="profile-about-val">PWA (Offline Ready)</span>
+        </div>
+        <div class="profile-about-row">
+          <span class="profile-about-key">Publisher</span>
+          <span class="profile-about-val">Kgshankar</span>
+        </div>
+        <div class="profile-about-row">
+          <span class="profile-about-key">Gmail</span>
+          <span class="profile-about-val"><a href="mailto:gkatara220@gmail.com">gkatara220@gmail.com</a></span>
+        </div>
+      </div>
+      <div class="profile-about-guide">
+        <div class="profile-about-guide-title">How to Use</div>
+        <ol class="profile-about-steps">
+          <li>Add workers and set Month, Rate / Day, and OT Rate in <strong>Profile &amp; Settings</strong>.</li>
+          <li>Mark daily <strong>P / A / ½</strong> attendance, <strong>All Time</strong> (hours or <strong>½</strong> half-day), Advance (₹), and Sign.</li>
+          <li>Use <strong>Punch In / Out</strong> for live IST (12h / 24h) shift tracking and <strong>All Data Report</strong>.</li>
+          <li>Open the <strong>Sidebar</strong> for the Calendar, <strong>All Workers Report</strong>, WhatsApp share, and A4 <strong>Print / PDF</strong>.</li>
+          <li>Sign in with <strong>Gmail</strong> to sync attendance and Punch logs privately via Cloud &amp; Google Drive Auto Backup.</li>
+        </ol>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- APP LOCK SETUP / VERIFY MODAL -->
+<div class="app-modal no-print" id="appLockModal" role="dialog" aria-modal="true" aria-labelledby="appLockModalTitle" onclick="if(event.target===this) closeAppLockModal()">
+  <div class="app-modal-card">
+    <div class="app-modal-head">
+      <div class="app-modal-title" id="appLockModalTitle">
+        <svg class="button-icon" style="width:18px;height:18px;"><use href="#icon-lock"/></svg>
+        <span id="appLockModalHeading">Set App Lock</span>
+      </div>
+      <button class="drawer-close" type="button" onclick="closeAppLockModal()" title="Close" aria-label="Close">✕</button>
+    </div>
+    <div class="app-modal-body" style="text-align:center;">
+      <div id="appLockModalStep" style="font-size:13px;font-weight:700;color:#0f172a;margin-bottom:4px;">Enter a 4-digit PIN</div>
+      <div class="applock-msg dark" id="appLockModalMsg" role="status"></div>
+      <div id="appLockSetupPinArea" hidden>
+        <div class="pin-dots light" id="setupPinDots">
+          <span class="pin-dot"></span><span class="pin-dot"></span><span class="pin-dot"></span><span class="pin-dot"></span>
+        </div>
+        <div class="pin-keypad light" id="setupPinKeypad"></div>
+      </div>
+      <div id="appLockSetupPatternArea" hidden>
+        <div class="pattern-wrap light" id="setupPatternWrap">
+          <svg class="pattern-svg" id="setupPatternSvg" viewBox="0 0 240 240"></svg>
+        </div>
+        <div style="font-size:11px;color:#64748b;margin-top:4px;">Connect at least 4 dots</div>
+      </div>
+      <div id="appLockMethodPicker" hidden>
+        <div class="lock-btn-grid two" style="margin-top:8px;">
+          <button class="lock-action-tile pin" type="button" onclick="openAppLockSetup('pin')"><svg class="button-icon"><use href="#icon-lock"/></svg><span>Set PIN</span></button>
+          <button class="lock-action-tile pattern" type="button" onclick="openAppLockSetup('pattern')"><svg class="button-icon"><use href="#icon-grid"/></svg><span>Set Pattern</span></button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- FULL-SCREEN APP LOCK OVERLAY -->
+<div class="applock-screen no-print" id="appLockScreen" role="dialog" aria-modal="true" aria-label="App Lock">
+  <div class="applock-badge"><svg class="button-icon"><use href="#icon-lock"/></svg></div>
+  <div class="applock-title">App Locked</div>
+  <div class="applock-sub" id="unlockPromptSub">Enter your 4-digit PIN to continue</div>
+  <div class="applock-msg" id="unlockMsg" role="status"></div>
+  <div id="unlockPinArea" hidden>
+    <div class="pin-dots" id="unlockPinDots">
+      <span class="pin-dot"></span><span class="pin-dot"></span><span class="pin-dot"></span><span class="pin-dot"></span>
+    </div>
+    <div class="pin-keypad" id="unlockPinKeypad"></div>
+  </div>
+  <div id="unlockPatternArea" hidden>
+    <div class="pattern-wrap" id="unlockPatternWrap">
+      <svg class="pattern-svg" id="unlockPatternSvg" viewBox="0 0 240 240"></svg>
+    </div>
+  </div>
+  <button class="applock-bio-btn" id="unlockBioBtn" type="button" onclick="unlockWithFingerprint()" hidden>
+    <svg class="button-icon"><use href="#icon-fingerprint"/></svg>
+    <span>Unlock with Fingerprint</span>
+  </button>
+  <button class="applock-reset-link" type="button" onclick="showForgotLockHelp()">Forgot PIN / Pattern?</button>
+</div>
 
 <!-- FULL-SCREEN PUNCH IN / PUNCH OUT (IST) -->
 <section class="punch-screen" id="punchView" aria-label="Punch In and Punch Out">
@@ -4633,26 +5208,28 @@ function renderMonthlyReportCanvas() {
 
   const workers = appState.workers || [];
   const rowH = Math.max(28, Math.min(40, Math.floor(780 / Math.max(workers.length + 1, 1))));
-  let sumP = 0, sumH = 0, sumA = 0, sumEff = 0, sumHours = 0, sumGross = 0, sumUpad = 0, sumNet = 0;
+  let sumP = 0, sumH = 0, sumA = 0, sumEff = 0, sumHours = 0, sumAtDays = 0, sumGross = 0, sumUpad = 0, sumNet = 0;
 
   workers.forEach((w, idx) => {
     const rec = appState.records[getRecordKey(w.id, monthStr)] || { rate: 0, otRate: '', rows: [] };
-    let p = 0, h = 0, a = 0, hours = 0, upad = 0;
+    let p = 0, h = 0, a = 0, hours = 0, atDays = 0, upad = 0;
     if (Array.isArray(rec.rows)) {
       rec.rows.forEach((r) => {
         if (r.st === 'P') p++;
         else if (r.st === '½') h++;
         else if (r.st === 'A') a++;
-        hours += Number(r.at || 0);
+        const parsedAt = parseAllTimeValue(r.at);
+        hours += parsedAt.hours;
+        atDays += parsedAt.days;
         upad += Number(r.upad || 0);
       });
     }
     const eff = p + h * 0.5;
     const rate = Number(rec.rate || 0);
     const otRate = (rec.otRate !== '' && rec.otRate !== undefined) ? Number(rec.otRate) : (rate / 8);
-    const gross = Math.round(eff * rate + hours * otRate);
+    const gross = Math.round((eff + atDays) * rate + hours * otRate);
     const net = Math.round(gross - upad);
-    sumP += p; sumH += h; sumA += a; sumEff += eff; sumHours += hours; sumGross += gross; sumUpad += upad; sumNet += net;
+    sumP += p; sumH += h; sumA += a; sumEff += eff; sumHours += hours; sumAtDays += atDays; sumGross += gross; sumUpad += upad; sumNet += net;
 
     const y = tableTop + headerH + idx * rowH;
     ctx.fillStyle = idx % 2 === 0 ? '#ffffff' : '#f1f5f9';
@@ -4675,7 +5252,7 @@ function renderMonthlyReportCanvas() {
       String(h),
       String(a),
       String(eff),
-      String(hours),
+      formatAllTimeTotal(hours, atDays),
       `₹${gross.toLocaleString('en-IN')}`,
       `₹${Math.round(upad).toLocaleString('en-IN')}`,
       `₹${net.toLocaleString('en-IN')}`,
@@ -4704,7 +5281,7 @@ function renderMonthlyReportCanvas() {
   ctx.textAlign = 'center';
   const totVals = [
     [4, sumP, '#15803d'], [5, sumH, '#b45309'], [6, sumA, '#dc2626'], [7, sumEff, '#0f172a'],
-    [8, sumHours, '#1d4ed8'], [9, `₹${sumGross.toLocaleString('en-IN')}`, '#0f172a'],
+    [8, formatAllTimeTotal(sumHours, sumAtDays), '#1d4ed8'], [9, `₹${sumGross.toLocaleString('en-IN')}`, '#0f172a'],
     [10, `₹${Math.round(sumUpad).toLocaleString('en-IN')}`, '#dc2626'],
     [11, `₹${sumNet.toLocaleString('en-IN')}`, '#6d28d9']
   ];
@@ -5894,6 +6471,32 @@ function updateHeaderInfo() {
 }
 
 /* ==================== ATTENDANCE TABLE & CALCULATIONS ==================== */
+function parseAllTimeValue(raw) {
+  const s = String(raw ?? '').trim().replace(/\s+/g, '');
+  if (!s) return { hours: 0, days: 0, isHalfDay: false };
+  if (s === '½' || s === '1/2') {
+    return { hours: 0, days: 0.5, isHalfDay: true };
+  }
+  const normalized = s.replace(/½/g, '.5').replace(/,/g, '.');
+  const num = Number(normalized);
+  if (Number.isFinite(num) && num >= 0) {
+    return { hours: num, days: 0, isHalfDay: false };
+  }
+  return { hours: 0, days: 0, isHalfDay: false };
+}
+
+function formatAllTimeTotal(hours, days) {
+  const hRounded = Math.round(hours * 100) / 100;
+  const dRounded = Math.round(days * 100) / 100;
+  if (dRounded === 0) return String(hRounded);
+  const whole = Math.floor(dRounded);
+  const hasHalf = Math.abs((dRounded - whole) - 0.5) < 0.01;
+  const dLabel = hasHalf
+    ? (whole > 0 ? `${whole}½d` : '½d')
+    : `${dRounded}d`;
+  return hRounded > 0 ? `${hRounded} + ${dLabel}` : dLabel;
+}
+
 function buildRows(daysInMonth) {
   const tbody = document.getElementById('rows');
   tbody.innerHTML = '';
@@ -5909,7 +6512,7 @@ function buildRows(daysInMonth) {
           <option value="½">½</option>
         </select>
       </td>
-      <td><input class="num-input alltime" type="number" step="0.5" placeholder="-" oninput="calc()"></td>
+      <td><input class="num-input alltime" type="text" list="alltimeOptions" placeholder="-" oninput="calc()" onchange="calc()"></td>
       <td><input class="num-input upad" type="number" step="1" placeholder="-" oninput="calc()"></td>
       <td><input class="num-input sign-cell" type="text" oninput="saveCurrentRecord()"></td>
     `;
@@ -5978,7 +6581,7 @@ function saveCurrentRecord() {
 }
 
 function calc(shouldSave = true) {
-  let p = 0, h = 0, a = 0, totalHours = 0, totalUpad = 0;
+  let p = 0, h = 0, a = 0, totalHours = 0, totalAtDays = 0, totalUpad = 0;
 
   document.querySelectorAll('.st').forEach(s => {
     if (s.value === 'P') p++;
@@ -5989,7 +6592,11 @@ function calc(shouldSave = true) {
   });
 
   document.querySelectorAll('.alltime').forEach(i => {
-    totalHours += Number(i.value || 0);
+    const parsedAt = parseAllTimeValue(i.value);
+    totalHours += parsedAt.hours;
+    totalAtDays += parsedAt.days;
+    i.style.color = parsedAt.isHalfDay ? '#8a6d00' : '#000';
+    i.style.fontWeight = parsedAt.isHalfDay ? '700' : '';
   });
 
   document.querySelectorAll('.upad').forEach(u => {
@@ -6001,13 +6608,13 @@ function calc(shouldSave = true) {
   const customOtRate = document.getElementById('otRateInput').value;
   const otRate = customOtRate !== '' ? Number(customOtRate) : (dayRate / 8);
 
-  const grossSalary = (effDays * dayRate) + (totalHours * otRate);
+  const grossSalary = ((effDays + totalAtDays) * dayRate) + (totalHours * otRate);
   const netSalary = grossSalary - totalUpad;
 
   document.getElementById('tP').innerText = p;
   document.getElementById('tH').innerText = h;
   document.getElementById('tA').innerText = a;
-  document.getElementById('tT').innerText = totalHours;
+  document.getElementById('tT').innerText = formatAllTimeTotal(totalHours, totalAtDays);
   document.getElementById('tEff').innerText = effDays;
   document.getElementById('tGross').innerText = '₹' + Math.round(grossSalary).toLocaleString('en-IN');
   document.getElementById('tUpad').innerText = '₹' + Math.round(totalUpad).toLocaleString('en-IN');
@@ -6064,19 +6671,21 @@ function renderMonthlyReport(monthStr) {
   const tfoot = document.getElementById('reportFooter');
   tbody.innerHTML = '';
 
-  let sumP = 0, sumH = 0, sumA = 0, sumEff = 0, sumHours = 0, sumGross = 0, sumUpad = 0, sumNet = 0;
+  let sumP = 0, sumH = 0, sumA = 0, sumEff = 0, sumHours = 0, sumAtDays = 0, sumGross = 0, sumUpad = 0, sumNet = 0;
 
   appState.workers.forEach((w, idx) => {
     const key = getRecordKey(w.id, monthStr);
     const rec = appState.records[key] || { rate: 0, otRate: '', rows: [] };
 
-    let p = 0, h = 0, a = 0, hours = 0, upad = 0;
+    let p = 0, h = 0, a = 0, hours = 0, atDays = 0, upad = 0;
     if (Array.isArray(rec.rows)) {
       rec.rows.forEach(r => {
         if (r.st === 'P') p++;
         else if (r.st === '½') h++;
         else if (r.st === 'A') a++;
-        hours += Number(r.at || 0);
+        const parsedAt = parseAllTimeValue(r.at);
+        hours += parsedAt.hours;
+        atDays += parsedAt.days;
         upad += Number(r.upad || 0);
       });
     }
@@ -6084,7 +6693,7 @@ function renderMonthlyReport(monthStr) {
     const eff = p + (h * 0.5);
     const rate = Number(rec.rate || 0);
     const otRate = (rec.otRate !== '' && rec.otRate !== undefined) ? Number(rec.otRate) : (rate / 8);
-    const gross = Math.round((eff * rate) + (hours * otRate));
+    const gross = Math.round(((eff + atDays) * rate) + (hours * otRate));
     const net = Math.round(gross - upad);
 
     sumP += p;
@@ -6092,6 +6701,7 @@ function renderMonthlyReport(monthStr) {
     sumA += a;
     sumEff += eff;
     sumHours += hours;
+    sumAtDays += atDays;
     sumGross += gross;
     sumUpad += upad;
     sumNet += net;
@@ -6106,7 +6716,7 @@ function renderMonthlyReport(monthStr) {
       <td class="gold"><b>${h}</b></td>
       <td class="red"><b>${a}</b></td>
       <td><b>${eff}</b></td>
-      <td class="blue">${hours}</td>
+      <td class="blue">${formatAllTimeTotal(hours, atDays)}</td>
       <td>₹${gross.toLocaleString('en-IN')}</td>
       <td class="red">₹${Math.round(upad).toLocaleString('en-IN')}</td>
       <td class="purple"><b>₹${net.toLocaleString('en-IN')}</b></td>
@@ -6125,7 +6735,7 @@ function renderMonthlyReport(monthStr) {
       <td class="gold">${sumH}</td>
       <td class="red">${sumA}</td>
       <td>${sumEff}</td>
-      <td class="blue">${sumHours}</td>
+      <td class="blue">${formatAllTimeTotal(sumHours, sumAtDays)}</td>
       <td>₹${sumGross.toLocaleString('en-IN')}</td>
       <td class="red">₹${Math.round(sumUpad).toLocaleString('en-IN')}</td>
       <td class="purple">₹${sumNet.toLocaleString('en-IN')}</td>
@@ -6133,6 +6743,657 @@ function renderMonthlyReport(monthStr) {
     </tr>
   `;
 }
+
+/* ==================== ABOUT MODAL ==================== */
+function openAboutModal() {
+  document.getElementById('aboutModal')?.classList.add('open');
+}
+function closeAboutModal() {
+  document.getElementById('aboutModal')?.classList.remove('open');
+}
+
+/* ==================== APP LOCK (PIN / PATTERN / FINGERPRINT) ==================== */
+const APP_LOCK_KEY = 'self_attendance_app_lock_v1';
+const LOCK_MAX_ATTEMPTS = 5;
+const LOCK_COOLDOWN_MS = 15000;
+const LOCK_BG_TIMEOUT_MS = 20000;
+
+let lockModalState = { mode: '', step: 1, firstSecret: '', currentPin: '', purpose: '' };
+let unlockPinBuffer = '';
+let unlockFailedCount = 0;
+let unlockLockedUntil = 0;
+let unlockCooldownTimer = null;
+let appHiddenAt = 0;
+let pendingFingerprintAfterSetup = false;
+
+function readAppLockConfig() {
+  try {
+    const raw = localStorage.getItem(APP_LOCK_KEY);
+    if (!raw) return null;
+    const cfg = JSON.parse(raw);
+    if (!cfg || (cfg.method !== 'pin' && cfg.method !== 'pattern') || !cfg.hash || !cfg.salt) return null;
+    return cfg;
+  } catch (_) {
+    return null;
+  }
+}
+
+function writeAppLockConfig(cfg) {
+  try {
+    if (!cfg) localStorage.removeItem(APP_LOCK_KEY);
+    else localStorage.setItem(APP_LOCK_KEY, JSON.stringify(cfg));
+  } catch (err) {
+    console.error('Could not save App Lock settings:', err);
+  }
+  updateAppLockSettingsUI();
+}
+
+function generateLockSalt() {
+  const bytes = new Uint8Array(12);
+  if (window.crypto?.getRandomValues) window.crypto.getRandomValues(bytes);
+  else for (let i = 0; i < bytes.length; i++) bytes[i] = Math.floor(Math.random() * 256);
+  return Array.from(bytes, b => b.toString(16).padStart(2, '0')).join('');
+}
+
+async function hashLockSecret(secret, salt) {
+  const text = `${salt}::${secret}`;
+  if (window.crypto?.subtle?.digest) {
+    const data = new TextEncoder().encode(text);
+    const digest = await window.crypto.subtle.digest('SHA-256', data);
+    return Array.from(new Uint8Array(digest), b => b.toString(16).padStart(2, '0')).join('');
+  }
+  let h1 = 0xdeadbeef ^ text.length;
+  let h2 = 0x41c6ce57 ^ text.length;
+  for (let i = 0; i < text.length; i++) {
+    const ch = text.charCodeAt(i);
+    h1 = Math.imul(h1 ^ ch, 2654435761);
+    h2 = Math.imul(h2 ^ ch, 1597334677);
+  }
+  h1 = Math.imul(h1 ^ (h1 >>> 16), 2246822507) ^ Math.imul(h2 ^ (h2 >>> 13), 3266489909);
+  h2 = Math.imul(h2 ^ (h2 >>> 16), 2246822507) ^ Math.imul(h1 ^ (h1 >>> 13), 3266489909);
+  return ((h2 >>> 0).toString(16).padStart(8, '0')) + ((h1 >>> 0).toString(16).padStart(8, '0'));
+}
+
+function bufToB64Url(buffer) {
+  const bytes = new Uint8Array(buffer);
+  let bin = '';
+  for (let i = 0; i < bytes.length; i++) bin += String.fromCharCode(bytes[i]);
+  return btoa(bin).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+}
+
+function b64UrlToBuf(b64) {
+  const norm = b64.replace(/-/g, '+').replace(/_/g, '/');
+  const bin = atob(norm);
+  const bytes = new Uint8Array(bin.length);
+  for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+  return bytes.buffer;
+}
+
+function setAppLockSettingsStatus(message, kind = '') {
+  const el = document.getElementById('appLockSettingsStatus');
+  if (!el) return;
+  if (!message) {
+    el.hidden = true;
+    el.textContent = '';
+    el.className = 'lock-inline-status';
+    return;
+  }
+  el.textContent = message;
+  el.className = 'lock-inline-status' + (kind ? ` ${kind}` : '');
+  el.hidden = false;
+}
+
+function updateAppLockSettingsUI() {
+  const cfg = readAppLockConfig();
+  const pill = document.getElementById('appLockStatePill');
+  const offGrid = document.getElementById('appLockSetupBtns');
+  const onGrid = document.getElementById('appLockActiveBtns');
+  const bioOnBtn = document.getElementById('appLockBioBtnOn');
+  const bioLabel = document.getElementById('appLockBioBtnLabel');
+
+  if (cfg) {
+    const label = cfg.method === 'pattern' ? 'Pattern' : 'PIN';
+    const bioSuffix = cfg.biometricId ? ' + Bio' : '';
+    if (pill) {
+      pill.textContent = `On • ${label}${bioSuffix}`;
+      pill.classList.add('on');
+    }
+    if (offGrid) offGrid.hidden = true;
+    if (onGrid) onGrid.hidden = false;
+    if (bioOnBtn) bioOnBtn.classList.toggle('enabled', Boolean(cfg.biometricId));
+    if (bioLabel) bioLabel.textContent = cfg.biometricId ? 'Remove Bio' : 'Fingerprint';
+  } else {
+    if (pill) {
+      pill.textContent = 'Off';
+      pill.classList.remove('on');
+    }
+    if (offGrid) offGrid.hidden = false;
+    if (onGrid) onGrid.hidden = true;
+  }
+}
+
+function buildPinKeypad(containerId, onDigit, onBack, showBio = false, onBio = null) {
+  const el = document.getElementById(containerId);
+  if (!el) return;
+  el.replaceChildren();
+  const keys = ['1', '2', '3', '4', '5', '6', '7', '8', '9', showBio ? 'bio' : 'blank', '0', 'back'];
+  keys.forEach(k => {
+    if (k === 'blank') {
+      const sp = document.createElement('span');
+      el.appendChild(sp);
+      return;
+    }
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'pin-key' + (k === 'back' || k === 'bio' ? ' muted' : '');
+    if (k === 'back') {
+      btn.textContent = '⌫';
+      btn.setAttribute('aria-label', 'Backspace');
+      btn.onclick = onBack;
+    } else if (k === 'bio') {
+      btn.innerHTML = '<svg class="button-icon"><use href="#icon-fingerprint"/></svg>';
+      btn.setAttribute('aria-label', 'Unlock with fingerprint');
+      btn.onclick = () => { if (onBio) onBio(); };
+    } else {
+      btn.textContent = k;
+      btn.onclick = () => onDigit(k);
+    }
+    el.appendChild(btn);
+  });
+}
+
+function renderPinDots(containerId, len) {
+  const dots = document.querySelectorAll(`#${containerId} .pin-dot`);
+  dots.forEach((d, idx) => d.classList.toggle('filled', idx < len));
+}
+
+function shakeEl(id) {
+  const el = document.getElementById(id);
+  if (!el) return;
+  el.classList.remove('shake');
+  void el.offsetWidth;
+  el.classList.add('shake');
+}
+
+/* Interactive 3x3 SVG Pattern Lock Controller */
+function setupPatternPad(svgId, isLight, onComplete) {
+  const svg = document.getElementById(svgId);
+  if (!svg) return;
+  const ns = 'http://www.w3.org/2000/svg';
+  const coords = [];
+  for (let r = 0; r < 3; r++) {
+    for (let c = 0; c < 3; c++) {
+      coords.push({ id: r * 3 + c + 1, x: 45 + c * 75, y: 45 + r * 75 });
+    }
+  }
+  let drawing = false;
+  let seq = [];
+  let cursor = null;
+
+  function draw() {
+    svg.replaceChildren();
+    const lineColor = isLight ? '#4f46e5' : '#818cf8';
+    const dotIdle = isLight ? '#94a3b8' : 'rgba(255,255,255,0.45)';
+    const dotActive = isLight ? '#3730a3' : '#a7f3d0';
+    const ringBg = isLight ? 'rgba(79,70,229,0.14)' : 'rgba(129,140,248,0.22)';
+
+    for (let i = 0; i < seq.length - 1; i++) {
+      const a = coords[seq[i] - 1];
+      const b = coords[seq[i + 1] - 1];
+      const ln = document.createElementNS(ns, 'line');
+      ln.setAttribute('x1', a.x); ln.setAttribute('y1', a.y);
+      ln.setAttribute('x2', b.x); ln.setAttribute('y2', b.y);
+      ln.setAttribute('stroke', lineColor);
+      ln.setAttribute('stroke-width', '5');
+      ln.setAttribute('stroke-linecap', 'round');
+      svg.appendChild(ln);
+    }
+    if (drawing && seq.length && cursor) {
+      const last = coords[seq[seq.length - 1] - 1];
+      const ln = document.createElementNS(ns, 'line');
+      ln.setAttribute('x1', last.x); ln.setAttribute('y1', last.y);
+      ln.setAttribute('x2', cursor.x); ln.setAttribute('y2', cursor.y);
+      ln.setAttribute('stroke', lineColor);
+      ln.setAttribute('stroke-width', '4');
+      ln.setAttribute('stroke-linecap', 'round');
+      ln.setAttribute('stroke-opacity', '0.65');
+      svg.appendChild(ln);
+    }
+    coords.forEach(pt => {
+      const active = seq.includes(pt.id);
+      if (active) {
+        const ring = document.createElementNS(ns, 'circle');
+        ring.setAttribute('cx', pt.x); ring.setAttribute('cy', pt.y); ring.setAttribute('r', '20');
+        ring.setAttribute('fill', ringBg);
+        svg.appendChild(ring);
+      }
+      const c = document.createElementNS(ns, 'circle');
+      c.setAttribute('cx', pt.x); c.setAttribute('cy', pt.y); c.setAttribute('r', active ? '9' : '7');
+      c.setAttribute('fill', active ? dotActive : dotIdle);
+      svg.appendChild(c);
+    });
+  }
+
+  function getSvgPoint(evt) {
+    const rect = svg.getBoundingClientRect();
+    return {
+      x: ((evt.clientX - rect.left) / rect.width) * 240,
+      y: ((evt.clientY - rect.top) / rect.height) * 240
+    };
+  }
+
+  function hitTest(pt) {
+    for (const dot of coords) {
+      const dx = pt.x - dot.x;
+      const dy = pt.y - dot.y;
+      if (dx * dx + dy * dy <= 28 * 28) return dot.id;
+    }
+    return null;
+  }
+
+  svg.onpointerdown = (e) => {
+    e.preventDefault();
+    try { svg.setPointerCapture(e.pointerId); } catch (_) {}
+    drawing = true;
+    seq = [];
+    cursor = getSvgPoint(e);
+    const hit = hitTest(cursor);
+    if (hit) seq.push(hit);
+    draw();
+  };
+  svg.onpointermove = (e) => {
+    if (!drawing) return;
+    e.preventDefault();
+    cursor = getSvgPoint(e);
+    const hit = hitTest(cursor);
+    if (hit && !seq.includes(hit)) seq.push(hit);
+    draw();
+  };
+  const finish = () => {
+    if (!drawing) return;
+    drawing = false;
+    cursor = null;
+    const result = seq.slice();
+    seq = [];
+    draw();
+    if (result.length > 0) onComplete(result.join('-'));
+  };
+  svg.onpointerup = finish;
+  svg.onpointercancel = finish;
+  draw();
+}
+
+function setLockModalMsg(text, isOk = false) {
+  const el = document.getElementById('appLockModalMsg');
+  if (!el) return;
+  el.textContent = text;
+  el.classList.toggle('ok', isOk);
+}
+
+function closeAppLockModal() {
+  document.getElementById('appLockModal')?.classList.remove('open');
+  pendingFingerprintAfterSetup = false;
+}
+
+function openAppLockSetup(method) {
+  lockModalState = { mode: `setup-${method}`, step: 1, firstSecret: '', currentPin: '', purpose: '' };
+  document.getElementById('appLockModalHeading').textContent = method === 'pin' ? 'Set 4-Digit PIN' : 'Set Pattern Lock';
+  document.getElementById('appLockModalStep').textContent = method === 'pin' ? 'Enter a new 4-digit PIN' : 'Draw your new pattern';
+  setLockModalMsg('');
+  document.getElementById('appLockMethodPicker').hidden = true;
+  document.getElementById('appLockSetupPinArea').hidden = method !== 'pin';
+  document.getElementById('appLockSetupPatternArea').hidden = method !== 'pattern';
+  renderPinDots('setupPinDots', 0);
+  if (method === 'pin') {
+    buildPinKeypad('setupPinKeypad', handleSetupPinDigit, handleSetupPinBack);
+  } else {
+    setupPatternPad('setupPatternSvg', true, handleSetupPatternComplete);
+  }
+  document.getElementById('appLockModal')?.classList.add('open');
+}
+
+function openAppLockVerify(purpose) {
+  const cfg = readAppLockConfig();
+  if (!cfg) return;
+  lockModalState = { mode: `verify-${cfg.method}`, step: 1, firstSecret: '', currentPin: '', purpose };
+  document.getElementById('appLockModalHeading').textContent = purpose === 'disable' ? 'Turn Off App Lock' : 'Verify Current Lock';
+  document.getElementById('appLockModalStep').textContent = cfg.method === 'pin' ? 'Enter current 4-digit PIN' : 'Draw current pattern';
+  setLockModalMsg('');
+  document.getElementById('appLockMethodPicker').hidden = true;
+  document.getElementById('appLockSetupPinArea').hidden = cfg.method !== 'pin';
+  document.getElementById('appLockSetupPatternArea').hidden = cfg.method !== 'pattern';
+  renderPinDots('setupPinDots', 0);
+  if (cfg.method === 'pin') {
+    buildPinKeypad('setupPinKeypad', handleSetupPinDigit, handleSetupPinBack);
+  } else {
+    setupPatternPad('setupPatternSvg', true, handleVerifyPatternComplete);
+  }
+  document.getElementById('appLockModal')?.classList.add('open');
+}
+
+function handleSetupPinBack() {
+  lockModalState.currentPin = lockModalState.currentPin.slice(0, -1);
+  renderPinDots('setupPinDots', lockModalState.currentPin.length);
+}
+
+async function handleSetupPinDigit(d) {
+  if (lockModalState.currentPin.length >= 4) return;
+  lockModalState.currentPin += d;
+  renderPinDots('setupPinDots', lockModalState.currentPin.length);
+  if (lockModalState.currentPin.length < 4) return;
+
+  const pin = lockModalState.currentPin;
+  lockModalState.currentPin = '';
+
+  if (lockModalState.mode === 'setup-pin') {
+    if (lockModalState.step === 1) {
+      lockModalState.firstSecret = pin;
+      lockModalState.step = 2;
+      document.getElementById('appLockModalStep').textContent = 'Confirm your 4-digit PIN';
+      setLockModalMsg('');
+      setTimeout(() => renderPinDots('setupPinDots', 0), 100);
+    } else if (pin === lockModalState.firstSecret) {
+      await finishSaveLock('pin', pin);
+    } else {
+      shakeEl('setupPinDots');
+      setLockModalMsg('PINs do not match. Try again.');
+      lockModalState.step = 1;
+      lockModalState.firstSecret = '';
+      document.getElementById('appLockModalStep').textContent = 'Enter a new 4-digit PIN';
+      setTimeout(() => renderPinDots('setupPinDots', 0), 220);
+    }
+  } else if (lockModalState.mode === 'verify-pin') {
+    await verifyAndApplyAction(pin);
+  }
+}
+
+async function handleSetupPatternComplete(patternStr) {
+  const dotCount = patternStr.split('-').length;
+  if (dotCount < 4) {
+    shakeEl('setupPatternWrap');
+    setLockModalMsg('Connect at least 4 dots.');
+    return;
+  }
+  if (lockModalState.step === 1) {
+    lockModalState.firstSecret = patternStr;
+    lockModalState.step = 2;
+    document.getElementById('appLockModalStep').textContent = 'Draw the same pattern again to confirm';
+    setLockModalMsg('');
+  } else if (patternStr === lockModalState.firstSecret) {
+    await finishSaveLock('pattern', patternStr);
+  } else {
+    shakeEl('setupPatternWrap');
+    setLockModalMsg('Patterns do not match. Try again.');
+    lockModalState.step = 1;
+    lockModalState.firstSecret = '';
+    document.getElementById('appLockModalStep').textContent = 'Draw your new pattern';
+  }
+}
+
+async function handleVerifyPatternComplete(patternStr) {
+  await verifyAndApplyAction(patternStr);
+}
+
+async function finishSaveLock(method, secret) {
+  const existing = readAppLockConfig();
+  const salt = generateLockSalt();
+  const hash = await hashLockSecret(secret, salt);
+  writeAppLockConfig({
+    method,
+    salt,
+    hash,
+    biometricId: existing?.biometricId || null
+  });
+  const wantBio = pendingFingerprintAfterSetup;
+  closeAppLockModal();
+  setAppLockSettingsStatus(`✓ App Lock enabled (${method === 'pin' ? 'PIN' : 'Pattern'}).`, 'ok');
+  if (wantBio) {
+    await registerFingerprintCredential();
+  }
+}
+
+async function verifyAndApplyAction(secret) {
+  const cfg = readAppLockConfig();
+  if (!cfg) return closeAppLockModal();
+  const check = await hashLockSecret(secret, cfg.salt);
+  if (check !== cfg.hash) {
+    shakeEl(cfg.method === 'pin' ? 'setupPinDots' : 'setupPatternWrap');
+    setLockModalMsg(cfg.method === 'pin' ? 'Incorrect PIN.' : 'Incorrect pattern.');
+    setTimeout(() => renderPinDots('setupPinDots', 0), 220);
+    return;
+  }
+  if (lockModalState.purpose === 'disable') {
+    writeAppLockConfig(null);
+    closeAppLockModal();
+    setAppLockSettingsStatus('App Lock turned off.', '');
+  } else if (lockModalState.purpose === 'change') {
+    document.getElementById('appLockModalHeading').textContent = 'Choose New Lock';
+    document.getElementById('appLockModalStep').textContent = 'Select PIN or Pattern';
+    setLockModalMsg('');
+    document.getElementById('appLockSetupPinArea').hidden = true;
+    document.getElementById('appLockSetupPatternArea').hidden = true;
+    document.getElementById('appLockMethodPicker').hidden = false;
+  }
+}
+
+async function isPlatformBiometricAvailable() {
+  try {
+    if (!window.PublicKeyCredential || !navigator.credentials) return false;
+    if (typeof PublicKeyCredential.isUserVerifyingPlatformAuthenticatorAvailable === 'function') {
+      return await PublicKeyCredential.isUserVerifyingPlatformAuthenticatorAvailable();
+    }
+    return false;
+  } catch (_) {
+    return false;
+  }
+}
+
+async function handleEnableFingerprint() {
+  const available = await isPlatformBiometricAvailable();
+  if (!available) {
+    setAppLockSettingsStatus('Fingerprint / biometric is not available on this device or browser. Please use PIN or Pattern.', 'err');
+    return;
+  }
+  const cfg = readAppLockConfig();
+  if (!cfg) {
+    pendingFingerprintAfterSetup = true;
+    setAppLockSettingsStatus('First set a backup 4-digit PIN, then Fingerprint will be enabled.');
+    openAppLockSetup('pin');
+    return;
+  }
+  await registerFingerprintCredential();
+}
+
+async function registerFingerprintCredential() {
+  const cfg = readAppLockConfig();
+  if (!cfg) return;
+  const available = await isPlatformBiometricAvailable();
+  if (!available) {
+    setAppLockSettingsStatus('Fingerprint is not supported in this browser/preview. PIN / Pattern lock is active.', 'err');
+    return;
+  }
+  try {
+    const challenge = new Uint8Array(32);
+    crypto.getRandomValues(challenge);
+    const userId = new Uint8Array(16);
+    crypto.getRandomValues(userId);
+    const cred = await navigator.credentials.create({
+      publicKey: {
+        challenge,
+        rp: { name: 'Kgshankar Attendance Card' },
+        user: { id: userId, name: 'app-lock-user', displayName: 'App Lock' },
+        pubKeyCredParams: [{ alg: -7, type: 'public-key' }, { alg: -257, type: 'public-key' }],
+        authenticatorSelection: {
+          authenticatorAttachment: 'platform',
+          userVerification: 'required'
+        },
+        timeout: 60000
+      }
+    });
+    if (cred && cred.rawId) {
+      cfg.biometricId = bufToB64Url(cred.rawId);
+      writeAppLockConfig(cfg);
+      setAppLockSettingsStatus('✓ Fingerprint unlock enabled!', 'ok');
+    }
+  } catch (err) {
+    console.warn('Biometric setup skipped/failed:', err);
+    setAppLockSettingsStatus('Could not register Fingerprint here (may be blocked in preview). Use PIN or Pattern.', 'err');
+  }
+}
+
+async function toggleFingerprintLock() {
+  const cfg = readAppLockConfig();
+  if (!cfg) return;
+  if (cfg.biometricId) {
+    cfg.biometricId = null;
+    writeAppLockConfig(cfg);
+    setAppLockSettingsStatus('Fingerprint unlock removed. PIN / Pattern remains active.');
+  } else {
+    await registerFingerprintCredential();
+  }
+}
+
+function setUnlockMsg(text, isOk = false) {
+  const el = document.getElementById('unlockMsg');
+  if (!el) return;
+  el.textContent = text;
+  el.classList.toggle('ok', isOk);
+}
+
+function startUnlockCooldown() {
+  clearInterval(unlockCooldownTimer);
+  const tick = () => {
+    const rem = Math.ceil((unlockLockedUntil - Date.now()) / 1000);
+    if (rem <= 0) {
+      clearInterval(unlockCooldownTimer);
+      unlockCooldownTimer = null;
+      unlockFailedCount = 0;
+      setUnlockMsg('');
+    } else {
+      setUnlockMsg(`Too many wrong attempts. Wait ${rem}s.`);
+    }
+  };
+  tick();
+  unlockCooldownTimer = setInterval(tick, 1000);
+}
+
+function lockAppNow() {
+  const cfg = readAppLockConfig();
+  if (!cfg) return;
+  unlockPinBuffer = '';
+  const screen = document.getElementById('appLockScreen');
+  if (!screen) return;
+
+  const isPin = cfg.method === 'pin';
+  document.getElementById('unlockPromptSub').textContent = isPin
+    ? 'Enter your 4-digit PIN to continue'
+    : 'Draw your unlock pattern to continue';
+  document.getElementById('unlockPinArea').hidden = !isPin;
+  document.getElementById('unlockPatternArea').hidden = isPin;
+  document.getElementById('unlockBioBtn').hidden = !cfg.biometricId;
+  setUnlockMsg('');
+  renderPinDots('unlockPinDots', 0);
+
+  if (isPin) {
+    buildPinKeypad('unlockPinKeypad', handleUnlockPinDigit, handleUnlockPinBack, Boolean(cfg.biometricId), unlockWithFingerprint);
+  } else {
+    setupPatternPad('unlockPatternSvg', false, handleUnlockPatternComplete);
+  }
+
+  screen.classList.add('open');
+  if (cfg.biometricId && unlockLockedUntil <= Date.now()) {
+    setTimeout(() => {
+      if (screen.classList.contains('open')) unlockWithFingerprint(true);
+    }, 250);
+  }
+}
+
+function unlockAppSuccess() {
+  unlockPinBuffer = '';
+  unlockFailedCount = 0;
+  clearInterval(unlockCooldownTimer);
+  unlockCooldownTimer = null;
+  document.getElementById('appLockScreen')?.classList.remove('open');
+}
+
+function handleUnlockPinBack() {
+  if (unlockLockedUntil > Date.now()) return;
+  unlockPinBuffer = unlockPinBuffer.slice(0, -1);
+  renderPinDots('unlockPinDots', unlockPinBuffer.length);
+}
+
+async function handleUnlockPinDigit(d) {
+  if (unlockLockedUntil > Date.now()) return;
+  if (unlockPinBuffer.length >= 4) return;
+  unlockPinBuffer += d;
+  renderPinDots('unlockPinDots', unlockPinBuffer.length);
+  if (unlockPinBuffer.length < 4) return;
+  const attempt = unlockPinBuffer;
+  unlockPinBuffer = '';
+  await verifyUnlockSecret(attempt, 'unlockPinDots');
+}
+
+async function handleUnlockPatternComplete(patternStr) {
+  if (unlockLockedUntil > Date.now()) return;
+  await verifyUnlockSecret(patternStr, 'unlockPatternWrap');
+}
+
+async function verifyUnlockSecret(secret, shakeId) {
+  const cfg = readAppLockConfig();
+  if (!cfg) return unlockAppSuccess();
+  const hash = await hashLockSecret(secret, cfg.salt);
+  if (hash === cfg.hash) {
+    setUnlockMsg('✓ Unlocked', true);
+    setTimeout(unlockAppSuccess, 120);
+    return;
+  }
+  unlockFailedCount++;
+  shakeEl(shakeId);
+  setTimeout(() => renderPinDots('unlockPinDots', 0), 220);
+  if (unlockFailedCount >= LOCK_MAX_ATTEMPTS) {
+    unlockLockedUntil = Date.now() + LOCK_COOLDOWN_MS;
+    startUnlockCooldown();
+  } else {
+    setUnlockMsg(`${cfg.method === 'pin' ? 'Wrong PIN' : 'Wrong pattern'} (${LOCK_MAX_ATTEMPTS - unlockFailedCount} left)`);
+  }
+}
+
+async function unlockWithFingerprint(silent = false) {
+  const cfg = readAppLockConfig();
+  if (!cfg || !cfg.biometricId) return;
+  if (unlockLockedUntil > Date.now()) return;
+  try {
+    const challenge = new Uint8Array(32);
+    crypto.getRandomValues(challenge);
+    const assertion = await navigator.credentials.get({
+      publicKey: {
+        challenge,
+        allowCredentials: [{ id: b64UrlToBuf(cfg.biometricId), type: 'public-key' }],
+        userVerification: 'required',
+        timeout: 60000
+      }
+    });
+    if (assertion) unlockAppSuccess();
+  } catch (err) {
+    if (!silent) {
+      setUnlockMsg('Fingerprint cancelled or unavailable. Use PIN / Pattern.');
+    }
+  }
+}
+
+function showForgotLockHelp() {
+  alert('App Lock is stored only on this device. To reset a forgotten PIN/Pattern without losing data, clear this site’s browser data and sign back in with your Gmail account to restore everything from Cloud Sync.');
+}
+
+document.addEventListener('visibilitychange', () => {
+  if (!readAppLockConfig()) return;
+  if (document.hidden) {
+    appHiddenAt = Date.now();
+  } else if (appHiddenAt && (Date.now() - appHiddenAt) > LOCK_BG_TIMEOUT_MS) {
+    appHiddenAt = 0;
+    lockAppNow();
+  }
+});
 
 // Initialize
 loadState();
@@ -6142,9 +7403,13 @@ applyHideSectionVisibility();
 applyCalcVisibility();
 loadCurrentRecord();
 setupPwaInstall();
+updateAppLockSettingsUI();
+if (readAppLockConfig()) {
+  lockAppNow();
+}
  if ('serviceWorker' in navigator) {
     window.addEventListener('load', () => {
-      navigator.serviceWorker.register('./sw.js').catch((err) => {
+      navigator.serviceWorker.register('./sw.js', { updateViaCache: 'none' }).catch((err) => {
         console.error('Service Worker registration failed:', err);
       });
     });

@@ -1,4 +1,4 @@
-const CACHE_NAME = 'attendance-card-v16';
+const CACHE_NAME = 'attendance-card-v17';
 const CORE_ASSETS = [
   './',
   './index.html',
@@ -57,6 +57,27 @@ self.addEventListener('fetch', (event) => {
           throw error;
         }
       })()
+    );
+    return;
+  }
+
+  if (/\.(?:js|mjs)$/i.test(url.pathname)) {
+    event.respondWith(
+      fetch(event.request)
+        .then((networkResponse) => {
+          if (
+            networkResponse &&
+            networkResponse.status === 200 &&
+            networkResponse.type === 'basic'
+          ) {
+            const responseToCache = networkResponse.clone();
+            caches.open(CACHE_NAME).then((cache) => {
+              cache.put(event.request, responseToCache);
+            });
+          }
+          return networkResponse;
+        })
+        .catch(() => caches.match(event.request))
     );
     return;
   }

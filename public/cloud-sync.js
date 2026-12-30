@@ -112,7 +112,7 @@ if (!hasFirebaseConfig) {
     const app = initializeApp(firebaseConfig);
     const auth = getAuth(app);
     const db = initializeFirestore(app, {
-      experimentalAutoDetectLongPolling: true
+      experimentalForceLongPolling: true
     });
     const requestDriveAccess = createDriveAccessRequester({
       auth,
@@ -251,6 +251,10 @@ if (!hasFirebaseConfig) {
 
     function requestSync(user = activeUser) {
       if (!user || activeUser?.uid !== user.uid || pendingConflict) return;
+      if (typeof navigator !== 'undefined' && navigator.onLine === false) {
+        setOfflineStatus();
+        return;
+      }
       syncQueue = syncQueue
         .then(() => syncCurrentState(user))
         .catch((error) => {
@@ -336,6 +340,12 @@ if (!hasFirebaseConfig) {
 
         if (pendingConflict) {
           needsInitialCloudLoad = false;
+          return;
+        }
+
+        if (typeof navigator !== 'undefined' && navigator.onLine === false) {
+          needsInitialCloudLoad = true;
+          setOfflineStatus();
           return;
         }
 
