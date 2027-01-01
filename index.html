@@ -492,11 +492,34 @@
     line-height: 1.1;
   }
   .calc-box:last-child { border-right: none; }
-  .calc-box span {
+  .total-box span, .calc-box span {
     display: block;
     font-size: 11px;
     font-weight: bold;
     margin-top: 1px;
+    font-variant-numeric: tabular-nums;
+  }
+  .sum-sub {
+    display: block;
+    font-size: 8px;
+    font-weight: 600;
+    color: #64748b;
+    line-height: 1.15;
+    margin-top: 1px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    font-variant-numeric: tabular-nums;
+  }
+  .calc-box.is-net {
+    background: rgba(245, 243, 255, 0.92);
+  }
+  .rep-sub {
+    display: block;
+    font-size: 9px;
+    font-weight: 600;
+    color: #64748b;
+    line-height: 1.1;
   }
 
   .green { color: #177a2e; }
@@ -1542,9 +1565,10 @@
     select.st { appearance: none; -webkit-appearance: none; font-size: 11.5px; }
     input.num-input { font-size: 11px; }
     .summary-section { margin-top: 6px; }
-    .total-box, .calc-box { padding: 3px 4px; font-size: 10.5px; }
-    .total-box span, .calc-box span { font-size: 13.5px; margin-top: 1px; }
-    .sign-row { margin-top: 16px; font-size: 11.5px; }
+    .total-box, .calc-box { padding: 3px 4px; font-size: 10px; }
+    .total-box span, .calc-box span { font-size: 13px; margin-top: 1px; }
+    .sum-sub { font-size: 7.5px; }
+    .sign-row { margin-top: 14px; font-size: 11.5px; }
     .sign-val { min-height: 18px; font-size: 13px; }
     table.rep-table { min-width: 100%; font-size: 11px; }
     table.rep-table th { background: #2c3e50 !important; color: #fff !important; }
@@ -3386,16 +3410,16 @@
     <!-- Compact Calculation & Salary Summary Section -->
     <div class="summary-section" id="calcSection">
       <div class="total-grid">
-        <div class="total-box">Present (P)<span class="green" id="tP">0</span></div>
-        <div class="total-box">Half (½)<span class="gold" id="tH">0</span></div>
-        <div class="total-box">Absent (A)<span class="red" id="tA">0</span></div>
-        <div class="total-box">All Time<span class="blue" id="tT">0</span></div>
+        <div class="total-box">Present (P)<span class="green" id="tP">0</span><small class="sum-sub" id="tPSub">₹0</small></div>
+        <div class="total-box">Half Day<span class="gold" id="tH">0</span><small class="sum-sub" id="tHSub">₹0</small></div>
+        <div class="total-box">Absent (A)<span class="red" id="tA">0</span><small class="sum-sub">Days</small></div>
+        <div class="total-box">All Time Hrs<span class="blue" id="tT">0h</span><small class="sum-sub" id="tTSub">₹0</small></div>
       </div>
       <div class="calc-grid">
         <div class="calc-box">Eff. Days<span id="tEff">0</span></div>
         <div class="calc-box">Gross Pay<span class="blue" id="tGross">₹0</span></div>
         <div class="calc-box">Advance (-)<span class="red" id="tUpad">₹0</span></div>
-        <div class="calc-box">Net Salary<span class="purple" id="tSalary">₹0</span></div>
+        <div class="calc-box is-net">Net Salary<span class="purple" id="tSalary">₹0</span></div>
       </div>
     </div>
 
@@ -5207,9 +5231,9 @@ function renderAttendanceCardCanvas() {
   const upadCells = Array.from(document.querySelectorAll('.upad'));
   const signCells = Array.from(document.querySelectorAll('.sign-cell'));
   const count = Math.max(statusCells.length, timeCells.length, upadCells.length, signCells.length, 31);
-  const tableTop = 290;
-  const headerH = 44;
-  const rowH = Math.min(34, Math.floor(1060 / count));
+  const tableTop = 286;
+  const headerH = 42;
+  const rowH = Math.min(31, Math.floor(970 / count));
 
   ctx.fillStyle = '#1e293b';
   ctx.fillRect(cols[0], tableTop, cols[5] - cols[0], headerH);
@@ -5256,45 +5280,53 @@ function renderAttendanceCardCanvas() {
     });
   }
 
-  // Summary Totals & Salary Grid
-  const sumY = tableTop + headerH + count * rowH + 26;
+  // Summary Totals & Salary Grid (with combined ½ & OT breakdown)
+  const calcData = getCurrentCalcSnapshot();
+  const sumY = tableTop + headerH + count * rowH + 20;
   const boxGap = 12;
   const boxW = (W - 112 - boxGap * 3) / 4;
-  const boxH = 72;
+  const row1H = 82;
+  const row2H = 72;
   const row1 = [
-    { label: 'Present (P)', val: document.getElementById('tP')?.innerText || '0', color: '#15803d' },
-    { label: 'Half (½)', val: document.getElementById('tH')?.innerText || '0', color: '#b45309' },
-    { label: 'Absent (A)', val: document.getElementById('tA')?.innerText || '0', color: '#dc2626' },
-    { label: 'All Time', val: document.getElementById('tT')?.innerText || '0', color: '#1d4ed8' }
+    { label: 'Present (P)', val: String(calcData.p), sub: fmtInr(calcData.presentPay), color: '#15803d' },
+    { label: 'Half Day', val: String(calcData.totalHalf), sub: fmtInr(calcData.halfPay), color: '#b45309' },
+    { label: 'Absent (A)', val: String(calcData.a), sub: 'Days', color: '#dc2626' },
+    { label: 'All Time Hrs', val: `${fmtNum(calcData.totalHours)}h`, sub: fmtInr(calcData.otPay), color: '#1d4ed8' }
   ];
   const row2 = [
-    { label: 'Eff. Days', val: document.getElementById('tEff')?.innerText || '0', color: '#0f172a' },
-    { label: 'Gross Pay', val: document.getElementById('tGross')?.innerText || '₹0', color: '#1d4ed8' },
-    { label: 'Advance (-)', val: document.getElementById('tUpad')?.innerText || '₹0', color: '#dc2626' },
-    { label: 'Net Salary', val: document.getElementById('tSalary')?.innerText || '₹0', color: '#6d28d9' }
+    { label: 'Eff. Days', val: fmtNum(calcData.effDays), sub: '', color: '#0f172a' },
+    { label: 'Gross Pay', val: fmtInr(calcData.grossSalary), sub: '', color: '#1d4ed8' },
+    { label: 'Advance (-)', val: fmtInr(calcData.totalUpad), sub: '', color: '#dc2626' },
+    { label: 'Net Salary', val: fmtInr(calcData.netSalary), sub: '', color: '#6d28d9' }
   ];
 
   [row1, row2].forEach((items, ri) => {
-    const by = sumY + ri * (boxH + 10);
+    const by = ri === 0 ? sumY : sumY + row1H + 10;
+    const bh = ri === 0 ? row1H : row2H;
     items.forEach((item, bi) => {
       const bx = 56 + bi * (boxW + boxGap);
       ctx.fillStyle = ri === 1 && bi === 3 ? '#f5f3ff' : '#f8fafc';
-      ctx.fillRect(bx, by, boxW, boxH);
+      ctx.fillRect(bx, by, boxW, bh);
       ctx.strokeStyle = ri === 1 && bi === 3 ? '#7c3aed' : '#94a3b8';
       ctx.lineWidth = ri === 1 && bi === 3 ? 2 : 1.2;
-      ctx.strokeRect(bx, by, boxW, boxH);
+      ctx.strokeRect(bx, by, boxW, bh);
       ctx.textAlign = 'center';
       ctx.fillStyle = '#475569';
-      ctx.font = 'bold 17px Arial, sans-serif';
-      ctx.fillText(item.label, bx + boxW / 2, by + 26);
+      ctx.font = 'bold 16px Arial, sans-serif';
+      ctx.fillText(fitCanvasText(ctx, item.label, boxW - 12), bx + boxW / 2, by + (item.sub ? 23 : 26));
       ctx.fillStyle = item.color;
-      ctx.font = 'bold 28px Arial, sans-serif';
-      ctx.fillText(fitCanvasText(ctx, item.val, boxW - 14), bx + boxW / 2, by + 58);
+      ctx.font = 'bold 27px Arial, sans-serif';
+      ctx.fillText(fitCanvasText(ctx, item.val, boxW - 14), bx + boxW / 2, by + (item.sub ? 54 : 58));
+      if (item.sub) {
+        ctx.fillStyle = '#64748b';
+        ctx.font = 'bold 14px Arial, sans-serif';
+        ctx.fillText(fitCanvasText(ctx, item.sub, boxW - 12), bx + boxW / 2, by + 74);
+      }
     });
   });
 
   // Signatures
-  const signY = Math.min(H - 125, sumY + 2 * (boxH + 10) + 58);
+  const signY = Math.min(H - 115, sumY + row1H + 10 + row2H + 64);
   const workerSign = document.getElementById('workerSign')?.innerText?.trim() || '';
   const workerSignLabel = document.getElementById('workerSignLabel')?.innerText?.trim() || 'Worker Signature';
   const authSign = document.getElementById('authSign')?.innerText?.trim() || '';
@@ -5368,28 +5400,29 @@ function renderMonthlyReportCanvas() {
 
   const workers = appState.workers || [];
   const rowH = Math.max(28, Math.min(40, Math.floor(780 / Math.max(workers.length + 1, 1))));
-  let sumP = 0, sumH = 0, sumA = 0, sumEff = 0, sumHours = 0, sumAtDays = 0, sumGross = 0, sumUpad = 0, sumNet = 0;
+  let sumP = 0, sumHPa = 0, sumHAt = 0, sumA = 0, sumEff = 0, sumHours = 0, sumGross = 0, sumUpad = 0, sumNet = 0;
 
   workers.forEach((w, idx) => {
     const rec = appState.records[getRecordKey(w.id, monthStr)] || { rate: 0, otRate: '', rows: [] };
-    let p = 0, h = 0, a = 0, hours = 0, atDays = 0, upad = 0;
+    let p = 0, hPa = 0, hAt = 0, a = 0, hours = 0, upad = 0;
     if (Array.isArray(rec.rows)) {
       rec.rows.forEach((r) => {
         if (r.st === 'P') p++;
-        else if (r.st === '½') h++;
+        else if (r.st === '½') hPa++;
         else if (r.st === 'A') a++;
         const parsedAt = parseAllTimeValue(r.at);
         hours += parsedAt.hours;
-        atDays += parsedAt.days;
+        hAt += parsedAt.halfCount;
         upad += Number(r.upad || 0);
       });
     }
-    const eff = p + h * 0.5;
+    const totalHalf = hPa + hAt;
+    const eff = p + totalHalf * 0.5;
     const rate = Number(rec.rate || 0);
     const otRate = (rec.otRate !== '' && rec.otRate !== undefined) ? Number(rec.otRate) : (rate / 8);
-    const gross = Math.round((eff + atDays) * rate + hours * otRate);
+    const gross = Math.round(eff * rate + hours * otRate);
     const net = Math.round(gross - upad);
-    sumP += p; sumH += h; sumA += a; sumEff += eff; sumHours += hours; sumAtDays += atDays; sumGross += gross; sumUpad += upad; sumNet += net;
+    sumP += p; sumHPa += hPa; sumHAt += hAt; sumA += a; sumEff += eff; sumHours += hours; sumGross += gross; sumUpad += upad; sumNet += net;
 
     const y = tableTop + headerH + idx * rowH;
     ctx.fillStyle = idx % 2 === 0 ? '#ffffff' : '#f1f5f9';
@@ -5403,16 +5436,18 @@ function renderMonthlyReportCanvas() {
       ctx.lineTo(xs[c], y + rowH);
       ctx.stroke();
     }
+    const halfLabel = hAt > 0 ? `${totalHalf} (${hPa}+${hAt})` : String(totalHalf);
+    const otLabel = `${fmtNum(hours)}h`;
     const vals = [
       String(idx + 1),
       w.name || `Worker ${idx + 1}`,
       w.card || '-',
       `₹${rate}`,
       String(p),
-      String(h),
+      halfLabel,
       String(a),
-      String(eff),
-      formatAllTimeTotal(hours, atDays),
+      fmtNum(eff),
+      otLabel,
       `₹${gross.toLocaleString('en-IN')}`,
       `₹${Math.round(upad).toLocaleString('en-IN')}`,
       `₹${net.toLocaleString('en-IN')}`,
@@ -5423,7 +5458,7 @@ function renderMonthlyReportCanvas() {
       ctx.font = (ci === 1 || ci === 4 || ci === 5 || ci === 6 || ci === 7 || ci === 11) ? 'bold 18px Arial, sans-serif' : '17px Arial, sans-serif';
       ctx.textAlign = ci === 1 ? 'left' : 'center';
       const tx = ci === 1 ? xs[ci] + 10 : (xs[ci] + xs[ci + 1]) / 2;
-      ctx.fillText(fitCanvasText(ctx, v, widths[ci] - 12), tx, y + rowH * 0.68);
+      ctx.fillText(fitCanvasText(ctx, v, widths[ci] - 10), tx, y + rowH * 0.68);
     });
   });
 
@@ -5439,9 +5474,11 @@ function renderMonthlyReportCanvas() {
   ctx.textAlign = 'right';
   ctx.fillText('Grand Total:', xs[4] - 12, totY + (rowH + 6) * 0.67);
   ctx.textAlign = 'center';
+  const sumTotalHalf = sumHPa + sumHAt;
+  const totHalfLabel = sumHAt > 0 ? `${sumTotalHalf} (${sumHPa}+${sumHAt})` : String(sumTotalHalf);
   const totVals = [
-    [4, sumP, '#15803d'], [5, sumH, '#b45309'], [6, sumA, '#dc2626'], [7, sumEff, '#0f172a'],
-    [8, formatAllTimeTotal(sumHours, sumAtDays), '#1d4ed8'], [9, `₹${sumGross.toLocaleString('en-IN')}`, '#0f172a'],
+    [4, sumP, '#15803d'], [5, totHalfLabel, '#b45309'], [6, sumA, '#dc2626'], [7, fmtNum(sumEff), '#0f172a'],
+    [8, `${fmtNum(sumHours)}h`, '#1d4ed8'], [9, `₹${sumGross.toLocaleString('en-IN')}`, '#0f172a'],
     [10, `₹${Math.round(sumUpad).toLocaleString('en-IN')}`, '#dc2626'],
     [11, `₹${sumNet.toLocaleString('en-IN')}`, '#6d28d9']
   ];
@@ -6631,30 +6668,85 @@ function updateHeaderInfo() {
 }
 
 /* ==================== ATTENDANCE TABLE & CALCULATIONS ==================== */
+function fmtNum(n) {
+  const rounded = Math.round(Number(n || 0) * 100) / 100;
+  return String(rounded);
+}
+
+function fmtInr(n) {
+  return '₹' + Math.round(Number(n || 0)).toLocaleString('en-IN');
+}
+
 function parseAllTimeValue(raw) {
-  const s = String(raw ?? '').trim().replace(/\s+/g, '');
-  if (!s) return { hours: 0, days: 0, isHalfDay: false };
-  if (s === '½' || s === '1/2') {
-    return { hours: 0, days: 0.5, isHalfDay: true };
+  const s = String(raw ?? '').trim();
+  if (!s) return { hours: 0, days: 0, halfCount: 0, isHalfDay: false };
+
+  // Support combined entries such as "½, 1", "1, ½", "1/2, 2.5", "½ + 1", "½ 1"
+  const tokens = s.split(/[,+;&\s]+/).map(t => t.trim()).filter(Boolean);
+  let hours = 0;
+  let days = 0;
+  let halfCount = 0;
+
+  for (const token of tokens) {
+    const clean = token.toLowerCase().replace(/(hrs|hr|h)$/i, '');
+    if (clean === '½' || clean === '1/2') {
+      halfCount += 1;
+      days += 0.5;
+      continue;
+    }
+    const normalized = clean.replace(/½/g, '.5');
+    const num = Number(normalized);
+    if (Number.isFinite(num) && num >= 0) {
+      hours += num;
+    }
   }
-  const normalized = s.replace(/½/g, '.5').replace(/,/g, '.');
-  const num = Number(normalized);
-  if (Number.isFinite(num) && num >= 0) {
-    return { hours: num, days: 0, isHalfDay: false };
-  }
-  return { hours: 0, days: 0, isHalfDay: false };
+
+  return { hours, days, halfCount, isHalfDay: halfCount > 0 };
 }
 
 function formatAllTimeTotal(hours, days) {
   const hRounded = Math.round(hours * 100) / 100;
   const dRounded = Math.round(days * 100) / 100;
-  if (dRounded === 0) return String(hRounded);
+  if (dRounded === 0) return `${hRounded}h`;
   const whole = Math.floor(dRounded);
   const hasHalf = Math.abs((dRounded - whole) - 0.5) < 0.01;
   const dLabel = hasHalf
     ? (whole > 0 ? `${whole}½d` : '½d')
     : `${dRounded}d`;
-  return hRounded > 0 ? `${hRounded} + ${dLabel}` : dLabel;
+  return hRounded > 0 ? `${hRounded}h + ${dLabel}` : dLabel;
+}
+
+function getCurrentCalcSnapshot() {
+  let p = 0, hPa = 0, hAt = 0, a = 0, totalHours = 0, totalUpad = 0;
+  document.querySelectorAll('.st').forEach(s => {
+    if (s.value === 'P') p++;
+    else if (s.value === '½') hPa++;
+    else if (s.value === 'A') a++;
+  });
+  document.querySelectorAll('.alltime').forEach(i => {
+    const parsedAt = parseAllTimeValue(i.value);
+    totalHours += parsedAt.hours;
+    hAt += parsedAt.halfCount;
+  });
+  document.querySelectorAll('.upad').forEach(u => {
+    totalUpad += Number(u.value || 0);
+  });
+  const totalHalf = hPa + hAt;
+  const halfDayEquiv = totalHalf * 0.5;
+  const effDays = p + halfDayEquiv;
+  const dayRate = Number(document.getElementById('rateInput')?.value || 0);
+  const customOtRate = document.getElementById('otRateInput')?.value ?? '';
+  const otRate = customOtRate !== '' ? Number(customOtRate) : (dayRate / 8);
+  const presentPay = p * dayRate;
+  const halfPay = halfDayEquiv * dayRate;
+  const otPay = totalHours * otRate;
+  const grossSalary = presentPay + halfPay + otPay;
+  const netSalary = grossSalary - totalUpad;
+  return {
+    p, hPa, hAt, totalHalf, halfDayEquiv, a,
+    totalHours, totalUpad, effDays, dayRate, otRate,
+    presentPay, halfPay, otPay, grossSalary, netSalary
+  };
 }
 
 function buildRows(daysInMonth) {
@@ -6741,44 +6833,33 @@ function saveCurrentRecord() {
 }
 
 function calc(shouldSave = true) {
-  let p = 0, h = 0, a = 0, totalHours = 0, totalAtDays = 0, totalUpad = 0;
-
   document.querySelectorAll('.st').forEach(s => {
-    if (s.value === 'P') p++;
-    else if (s.value === '½') h++;
-    else if (s.value === 'A') a++;
-
     s.style.color = s.value === 'P' ? '#177a2e' : s.value === 'A' ? '#c00' : s.value === '½' ? '#8a6d00' : '#000';
   });
 
   document.querySelectorAll('.alltime').forEach(i => {
     const parsedAt = parseAllTimeValue(i.value);
-    totalHours += parsedAt.hours;
-    totalAtDays += parsedAt.days;
     i.style.color = parsedAt.isHalfDay ? '#8a6d00' : '#000';
     i.style.fontWeight = parsedAt.isHalfDay ? '700' : '';
   });
 
-  document.querySelectorAll('.upad').forEach(u => {
-    totalUpad += Number(u.value || 0);
-  });
+  const c = getCurrentCalcSnapshot();
 
-  const effDays = p + (h * 0.5);
-  const dayRate = Number(document.getElementById('rateInput').value || 0);
-  const customOtRate = document.getElementById('otRateInput').value;
-  const otRate = customOtRate !== '' ? Number(customOtRate) : (dayRate / 8);
+  document.getElementById('tP').innerText = c.p;
+  document.getElementById('tH').innerText = c.totalHalf;
+  document.getElementById('tA').innerText = c.a;
+  document.getElementById('tT').innerText = `${fmtNum(c.totalHours)}h`;
+  document.getElementById('tEff').innerText = fmtNum(c.effDays);
+  document.getElementById('tGross').innerText = fmtInr(c.grossSalary);
+  document.getElementById('tUpad').innerText = fmtInr(c.totalUpad);
+  document.getElementById('tSalary').innerText = fmtInr(c.netSalary);
 
-  const grossSalary = ((effDays + totalAtDays) * dayRate) + (totalHours * otRate);
-  const netSalary = grossSalary - totalUpad;
-
-  document.getElementById('tP').innerText = p;
-  document.getElementById('tH').innerText = h;
-  document.getElementById('tA').innerText = a;
-  document.getElementById('tT').innerText = formatAllTimeTotal(totalHours, totalAtDays);
-  document.getElementById('tEff').innerText = effDays;
-  document.getElementById('tGross').innerText = '₹' + Math.round(grossSalary).toLocaleString('en-IN');
-  document.getElementById('tUpad').innerText = '₹' + Math.round(totalUpad).toLocaleString('en-IN');
-  document.getElementById('tSalary').innerText = '₹' + Math.round(netSalary).toLocaleString('en-IN');
+  const pSub = document.getElementById('tPSub');
+  if (pSub) pSub.innerText = fmtInr(c.presentPay);
+  const hSub = document.getElementById('tHSub');
+  if (hSub) hSub.innerText = fmtInr(c.halfPay);
+  const tSub = document.getElementById('tTSub');
+  if (tSub) tSub.innerText = fmtInr(c.otPay);
 
   if (shouldSave) {
     saveCurrentRecord();
@@ -6831,40 +6912,45 @@ function renderMonthlyReport(monthStr) {
   const tfoot = document.getElementById('reportFooter');
   tbody.innerHTML = '';
 
-  let sumP = 0, sumH = 0, sumA = 0, sumEff = 0, sumHours = 0, sumAtDays = 0, sumGross = 0, sumUpad = 0, sumNet = 0;
+  let sumP = 0, sumHPa = 0, sumHAt = 0, sumA = 0, sumEff = 0, sumHours = 0, sumGross = 0, sumUpad = 0, sumNet = 0;
 
   appState.workers.forEach((w, idx) => {
     const key = getRecordKey(w.id, monthStr);
     const rec = appState.records[key] || { rate: 0, otRate: '', rows: [] };
 
-    let p = 0, h = 0, a = 0, hours = 0, atDays = 0, upad = 0;
+    let p = 0, hPa = 0, hAt = 0, a = 0, hours = 0, upad = 0;
     if (Array.isArray(rec.rows)) {
       rec.rows.forEach(r => {
         if (r.st === 'P') p++;
-        else if (r.st === '½') h++;
+        else if (r.st === '½') hPa++;
         else if (r.st === 'A') a++;
         const parsedAt = parseAllTimeValue(r.at);
         hours += parsedAt.hours;
-        atDays += parsedAt.days;
+        hAt += parsedAt.halfCount;
         upad += Number(r.upad || 0);
       });
     }
 
-    const eff = p + (h * 0.5);
+    const totalHalf = hPa + hAt;
+    const eff = p + (totalHalf * 0.5);
     const rate = Number(rec.rate || 0);
     const otRate = (rec.otRate !== '' && rec.otRate !== undefined) ? Number(rec.otRate) : (rate / 8);
-    const gross = Math.round(((eff + atDays) * rate) + (hours * otRate));
+    const otPay = Math.round(hours * otRate);
+    const gross = Math.round((eff * rate) + (hours * otRate));
     const net = Math.round(gross - upad);
 
     sumP += p;
-    sumH += h;
+    sumHPa += hPa;
+    sumHAt += hAt;
     sumA += a;
     sumEff += eff;
     sumHours += hours;
-    sumAtDays += atDays;
     sumGross += gross;
     sumUpad += upad;
     sumNet += net;
+
+    const halfSub = hAt > 0 ? `<small class="rep-sub">P/A ${hPa} + AT ${hAt}</small>` : '';
+    const otSub = otPay > 0 ? `<small class="rep-sub">₹${otPay.toLocaleString('en-IN')}</small>` : '';
 
     const tr = document.createElement('tr');
     tr.innerHTML = `
@@ -6873,10 +6959,10 @@ function renderMonthlyReport(monthStr) {
       <td></td>
       <td>₹${rate}</td>
       <td class="green"><b>${p}</b></td>
-      <td class="gold"><b>${h}</b></td>
+      <td class="gold"><b>${totalHalf}</b>${halfSub}</td>
       <td class="red"><b>${a}</b></td>
-      <td><b>${eff}</b></td>
-      <td class="blue">${formatAllTimeTotal(hours, atDays)}</td>
+      <td><b>${fmtNum(eff)}</b></td>
+      <td class="blue"><b>${fmtNum(hours)}h</b>${otSub}</td>
       <td>₹${gross.toLocaleString('en-IN')}</td>
       <td class="red">₹${Math.round(upad).toLocaleString('en-IN')}</td>
       <td class="purple"><b>₹${net.toLocaleString('en-IN')}</b></td>
@@ -6888,14 +6974,16 @@ function renderMonthlyReport(monthStr) {
     tbody.appendChild(tr);
   });
 
+  const sumTotalHalf = sumHPa + sumHAt;
+  const totHalfSub = sumHAt > 0 ? `<small class="rep-sub">P/A ${sumHPa} + AT ${sumHAt}</small>` : '';
   tfoot.innerHTML = `
     <tr>
       <td colspan="4" style="text-align: right;">Grand Total:</td>
       <td class="green">${sumP}</td>
-      <td class="gold">${sumH}</td>
+      <td class="gold">${sumTotalHalf}${totHalfSub}</td>
       <td class="red">${sumA}</td>
-      <td>${sumEff}</td>
-      <td class="blue">${formatAllTimeTotal(sumHours, sumAtDays)}</td>
+      <td>${fmtNum(sumEff)}</td>
+      <td class="blue">${fmtNum(sumHours)}h</td>
       <td>₹${sumGross.toLocaleString('en-IN')}</td>
       <td class="red">₹${Math.round(sumUpad).toLocaleString('en-IN')}</td>
       <td class="purple">₹${sumNet.toLocaleString('en-IN')}</td>
