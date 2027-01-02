@@ -511,6 +511,50 @@
     text-overflow: ellipsis;
     font-variant-numeric: tabular-nums;
   }
+  .total-box.has-toggle {
+    position: relative;
+    padding-right: 12px;
+  }
+  .sum-toggle-arrow {
+    position: absolute;
+    right: 1px;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 13px;
+    height: 18px;
+    padding: 0;
+    border-radius: 3px;
+    border: 0;
+    background: transparent;
+    color: #475569;
+    font-size: 11px;
+    font-weight: 800;
+    line-height: 1;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    transition: transform 0.16s ease, background 0.15s ease, color 0.15s ease;
+  }
+  .sum-toggle-arrow:hover {
+    background: rgba(15, 23, 42, 0.08);
+    color: #0f172a;
+  }
+  .sum-toggle-arrow:focus-visible {
+    outline: 2px solid #0f172a;
+    outline-offset: 0;
+  }
+  .summary-section:not(.pay-hidden) .sum-toggle-arrow {
+    transform: translateY(-50%) rotate(90deg);
+  }
+  .summary-section.pay-hidden .sum-sub,
+  .summary-section.pay-hidden .calc-grid {
+    display: none !important;
+  }
+  @media print {
+    .sum-toggle-arrow { display: none !important; }
+    .total-box.has-toggle { padding-right: 1px; }
+  }
   .calc-box.is-net {
     background: rgba(245, 243, 255, 0.92);
   }
@@ -3410,7 +3454,7 @@
     <!-- Compact Calculation & Salary Summary Section -->
     <div class="summary-section" id="calcSection">
       <div class="total-grid">
-        <div class="total-box">Present (P)<span class="green" id="tP">0</span><small class="sum-sub" id="tPSub">₹0</small></div>
+        <div class="total-box has-toggle">Present (P)<span class="green" id="tP">0</span><small class="sum-sub" id="tPSub">₹0</small><button class="sum-toggle-arrow no-print" id="payBreakdownToggleBtn" type="button" onclick="togglePayBreakdown()" title="Hide salary amounts" aria-label="Hide salary amounts" aria-expanded="true">&gt;</button></div>
         <div class="total-box">Half Day<span class="gold" id="tH">0</span><small class="sum-sub" id="tHSub">₹0</small></div>
         <div class="total-box">Absent (A)<span class="red" id="tA">0</span><small class="sum-sub">Days</small></div>
         <div class="total-box">All Time Hrs<span class="blue" id="tT">0h</span><small class="sum-sub" id="tTSub">₹0</small></div>
@@ -5282,16 +5326,17 @@ function renderAttendanceCardCanvas() {
 
   // Summary Totals & Salary Grid (with combined ½ & OT breakdown)
   const calcData = getCurrentCalcSnapshot();
+  const payHidden = Boolean(document.getElementById('calcSection')?.classList.contains('pay-hidden'));
   const sumY = tableTop + headerH + count * rowH + 20;
   const boxGap = 12;
   const boxW = (W - 112 - boxGap * 3) / 4;
-  const row1H = 82;
+  const row1H = payHidden ? 72 : 82;
   const row2H = 72;
   const row1 = [
-    { label: 'Present (P)', val: String(calcData.p), sub: fmtInr(calcData.presentPay), color: '#15803d' },
-    { label: 'Half Day', val: String(calcData.totalHalf), sub: fmtInr(calcData.halfPay), color: '#b45309' },
-    { label: 'Absent (A)', val: String(calcData.a), sub: 'Days', color: '#dc2626' },
-    { label: 'All Time Hrs', val: `${fmtNum(calcData.totalHours)}h`, sub: fmtInr(calcData.otPay), color: '#1d4ed8' }
+    { label: 'Present (P)', val: String(calcData.p), sub: payHidden ? '' : fmtInr(calcData.presentPay), color: '#15803d' },
+    { label: 'Half Day', val: String(calcData.totalHalf), sub: payHidden ? '' : fmtInr(calcData.halfPay), color: '#b45309' },
+    { label: 'Absent (A)', val: String(calcData.a), sub: payHidden ? '' : 'Days', color: '#dc2626' },
+    { label: 'All Time Hrs', val: `${fmtNum(calcData.totalHours)}h`, sub: payHidden ? '' : fmtInr(calcData.otPay), color: '#1d4ed8' }
   ];
   const row2 = [
     { label: 'Eff. Days', val: fmtNum(calcData.effDays), sub: '', color: '#0f172a' },
@@ -5300,7 +5345,8 @@ function renderAttendanceCardCanvas() {
     { label: 'Net Salary', val: fmtInr(calcData.netSalary), sub: '', color: '#6d28d9' }
   ];
 
-  [row1, row2].forEach((items, ri) => {
+  const rowsToDraw = payHidden ? [row1] : [row1, row2];
+  rowsToDraw.forEach((items, ri) => {
     const by = ri === 0 ? sumY : sumY + row1H + 10;
     const bh = ri === 0 ? row1H : row2H;
     items.forEach((item, bi) => {
@@ -5326,7 +5372,7 @@ function renderAttendanceCardCanvas() {
   });
 
   // Signatures
-  const signY = Math.min(H - 115, sumY + row1H + 10 + row2H + 64);
+  const signY = Math.min(H - 115, sumY + row1H + (payHidden ? 0 : 10 + row2H) + 64);
   const workerSign = document.getElementById('workerSign')?.innerText?.trim() || '';
   const workerSignLabel = document.getElementById('workerSignLabel')?.innerText?.trim() || 'Worker Signature';
   const authSign = document.getElementById('authSign')?.innerText?.trim() || '';
@@ -6867,6 +6913,35 @@ function calc(shouldSave = true) {
   renderDrawerCalendar();
 }
 
+const PAY_HIDDEN_KEY = 'self_attendance_pay_hidden_v1';
+
+function applyPayBreakdownVisibility() {
+  const sec = document.getElementById('calcSection');
+  const btn = document.getElementById('payBreakdownToggleBtn');
+  if (!sec) return;
+  let hidden = false;
+  try {
+    hidden = localStorage.getItem(PAY_HIDDEN_KEY) === '1';
+  } catch (_) {}
+  sec.classList.toggle('pay-hidden', hidden);
+  if (btn) {
+    btn.setAttribute('aria-expanded', hidden ? 'false' : 'true');
+    const label = hidden ? 'Show salary amounts' : 'Hide salary amounts';
+    btn.title = label;
+    btn.setAttribute('aria-label', label);
+  }
+}
+
+function togglePayBreakdown() {
+  const sec = document.getElementById('calcSection');
+  if (!sec) return;
+  const nextHidden = !sec.classList.contains('pay-hidden');
+  try {
+    localStorage.setItem(PAY_HIDDEN_KEY, nextHidden ? '1' : '0');
+  } catch (_) {}
+  applyPayBreakdownVisibility();
+}
+
 function resetCurrentMonth() {
   if (confirm('Are you sure you want to clear this worker\'s data for the current month?')) {
     document.querySelectorAll('.st, .alltime, .upad, .sign-cell').forEach(el => el.value = '');
@@ -7649,6 +7724,7 @@ renderCompany();
 renderWorkerDropdown();
 applyHideSectionVisibility();
 applyCalcVisibility();
+applyPayBreakdownVisibility();
 loadCurrentRecord();
 setupPwaInstall();
 updateAppLockSettingsUI();
